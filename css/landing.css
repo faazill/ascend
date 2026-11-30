@@ -54,3 +54,44 @@ footer{margin-top:72px;border-top:1px solid var(--line);padding-block:48px;font-
 @media(max-width:800px){#menu{display:block}.navrow{min-height:64px}.mast nav{display:none;position:absolute;top:100%;left:0;right:0;background:white;border-bottom:1px solid var(--line);padding:16px 32px 24px;align-items:stretch;flex-direction:column}.mast.open nav{display:flex}.hero{grid-template-columns:1fr;padding-block:56px;gap:32px}.hero-copy{max-width:620px}.hero-art{width:min(100%,560px);justify-self:center}.process,.stats{gap:16px}.process h3{font-size:20px}.showcase{grid-template-columns:1fr 1fr}.step h2{font-size:36px}}
 @media(max-width:600px){.wrap{width:calc(100% - 40px)}.hero-art{padding:16px 8px}.hero-copy p{margin-block:16px 24px}.actions{gap:8px}.button{padding-inline:16px}.bill-body,.windowbar,.slide{padding:16px}.trust-inner{padding-block:24px;gap:16px}.showcase{display:flex;flex-direction:column;gap:0;padding-block:40px}.show-sticky{order:-1;top:64px;margin:0;width:100%;z-index:2;padding:8px}.slide{padding:12px 16px}.slide h3{font-size:18px;margin-bottom:8px}.resource{font-size:12px;padding:5px 0}.step{min-height:52vh;gap:12px}.steps{width:100%}.stats,.process,.pair{grid-template-columns:1fr}.numbers>.wrap,.section,.keep{padding-block:48px}.keep{padding-top:0}.stats>div{padding-left:16px}.process:before{left:42px;top:24px;bottom:24px;width:2px;height:auto;background:linear-gradient(to bottom,var(--accent) var(--fill,0%),var(--line) 0)}.beta-inner{padding:32px 24px;gap:24px}.beta form div{flex-direction:column}.beta form label{font-size:13px}footer{grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}footer>div:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.button,.process article,.pair article,.bill{transition:transform .2s,box-shadow .2s}.button:hover{transform:scale(1.02)}.process article:hover,.pair article:hover,.bill:hover{transform:translateY(-4px);box-shadow:0 16px 40px #14112d18}}
+
+/* A billing statement sets the typography and ruling for the rest of the page. */
+:root{--paper:#faf9f6;--rule:#dcdad5;--field:#eeedf4}
+.mast .brand,footer .brand{font-weight:700;letter-spacing:-.065em}
+.hero{gap:clamp(32px,5vw,88px);padding-block:100px;min-height:660px}
+.hero-copy h1{font-size:clamp(40px,5.25vw,72px);letter-spacing:-.073em;line-height:1.015;text-wrap:initial}
+.hero-copy h1 span{display:block;font-style:italic;font-weight:400;letter-spacing:-.075em}
+.hero-copy p{max-width:43ch;font-size:18px;line-height:1.65}
+.button{border-radius:7px}.actions .button:not(.primary){border-color:#c9c6c2}
+.hero-art{padding:52px 8% 50px 7%;background-color:var(--field);background-image:radial-gradient(#94909850 .7px,transparent .8px);background-size:7px 7px;border-radius:4px}
+.shape-plane{inset:0;border-radius:inherit;overflow:hidden}
+.blob{opacity:.43}.bill{position:relative;border-radius:2px;background:var(--paper);box-shadow:0 15px 30px #34303b18}
+.bill:before{content:'';position:absolute;z-index:-1;inset:4px -4px -5px 4px;background:#f6f5f1;transform:rotate(1.7deg);border:1px solid var(--rule)}
+.bill .windowbar{border-bottom:1px dashed var(--rule);background:#faf9f6}
+.bill .windowbar a,.eyeline,.axis button,.sequence,.receipt-total span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.bill-body{background:var(--paper);padding-bottom:12px}
+.eyeline{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.1em;font-size:10px;color:#535059}
+.eyeline span{letter-spacing:.03em;text-transform:none}
+.bill-head{margin-top:8px}.bill-head strong{font-weight:500;font-variant-numeric:tabular-nums}.bill-head small{background:none;padding:0}
+.axis button,.view-switch button{border:0;background:none;color:var(--muted);cursor:pointer}
+.axis button{padding:5px;font-size:11px;border-bottom:2px solid transparent}.axis button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#chart-guide{stroke:var(--accent);stroke-dasharray:2 4;opacity:.6}#chart-point{fill:var(--accent);stroke:white;stroke-width:2}
+.receipt-total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--rule);margin-top:16px;padding:12px 0 5px;font-size:13px}
+.receipt-total span{font-size:11px;color:#504e58}.receipt-total strong{font-weight:500}
+.trust{border-block:1px solid var(--rule);background:var(--paper)}.chips span{border:0;background:transparent;padding-inline:8px}
+.showcase{gap:clamp(24px,7vw,110px)}.step{min-height:47vh}.step h2{max-width:12ch}.step p{max-width:38ch}
+.show-sticky{background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+.preview{border-radius:8px}.preview .windowbar{background:#fbfbfc}
+.view-switch{display:flex;border-bottom:1px solid var(--line);gap:18px;padding:0 24px}
+.view-switch button{font:500 12px Inter,Arial,sans-serif;padding:12px 0;border-bottom:2px solid transparent}
+.view-switch button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.fork span small{display:block;color:var(--muted);font-size:10px}
+.comparison-ink{display:grid;gap:5px;margin:12px 0 18px}.comparison-ink i{border-radius:1px;width:100%;height:8px;background:#cccad4}.comparison-ink i+i{width:90.32%;background:var(--accent)}
+.numbers{background:var(--paper);border-block:1px solid var(--rule)}.numbers h2{font-size:clamp(30px,3.5vw,50px)}
+.stats>div{border-left:0;border-top:1px solid var(--rule);padding:16px 0 0}.stats>div:first-child strong{color:var(--accent)}
+.process article,.pair article{border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;padding:24px 12px 24px 0;background:white}
+.process b{width:32px;height:32px;font:500 14px ui-monospace,monospace}.process:before{top:40px}
+.pair article:last-child{background:white}.keep .pair{gap:48px}.pair p{max-width:38ch}
+.beta-inner{border-radius:12px}.beta-inner h2{max-width:10ch}.beta input{border-radius:6px}
+@media (max-width:800px){.hero{min-height:auto;padding-block:56px}.hero-art{padding-block:32px}.showcase{gap:20px}.view-switch{gap:12px;padding-inline:16px}}
+@media (max-width:600px){.hero{gap:32px}.hero-copy h1{font-size:clamp(40px,10.7vw,62px)}.hero-copy p{font-size:16px}.hero-art{padding:24px 6%}.hero .axis button{min-height:34px}.bill .eyeline{font-size:9px}.showcase{gap:0}.step{min-height:58vh}.step h2{font-size:36px}.process:before{left:15px;top:24px}.keep .pair{gap:16px}.view-switch button{padding-block:7px}.receipt-total span{font-size:10px}}
