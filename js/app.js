@@ -9,7 +9,7 @@ function sidebar(){
 function renderPage(){
  const issues=state.issues?.filter(i=>i.level==='warning')||[];
  const main=document.querySelector('main');document.querySelector('#quality-notes')?.remove();
- if(main&&state.result&&issues.length&&['overview','risk-view','recommended-plan'].includes(screenName)){
+ if(main&&state.result&&issues.length&&['overview','risk-view'].includes(screenName)){
  const details=element('details');details.id='quality-notes';details.append(element('summary','Input warnings'));
  for(const i of issues)details.append(element('p',i.text));main.append(details);}
 
@@ -19,6 +19,7 @@ function renderPage(){
  if(screenName==='recommended-plan')planScreen(r);
  if(screenName==='risk-view')riskView(r);
  if(screenName==='price-records')priceRecords();
+ if(screenName==='budget')budgetScreen(r);
  if(screenName==='settings')settings(r);
  if(screenName==='ask-the-analyst')analyst(r);
  if(screenName==='test')testScreen();
@@ -31,7 +32,14 @@ async function boot(){
  for(const menu of document.querySelectorAll('.menu'))menu.onclick=()=>menu.setAttribute('aria-expanded',menu.parentElement.classList.toggle('open'));
  if(screenName==='signup')document.querySelector('form').onsubmit=()=>{if(byId('name').value.trim())Store.set('ascend_user',byId('name').value.trim());};
  if(['signup','reset-password','login','pricing'].includes(screenName))return;
- try{const inputs=await loadInputs();await analyzeSet(inputs);renderPage();}
+ try{
+  let inputs=await loadInputs();
+  if(typeof planningInputs==='function'){
+   originalInputs=inputs;
+   inputs=planningInputs(inputs,workspacePreferences(inputs.setup.company));
+  }
+  await analyzeSet(inputs);renderPage();
+ }
  catch(e){state.issues=e.issues||[];showError(e);}
  if(byId('import-ui'))importScreen();
 }

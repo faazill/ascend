@@ -12,7 +12,27 @@ function pickers(host,onChange){
  return chosen;
 }
 function importScreen(){
- const root=document.querySelector('#import-ui');const form=element('div'),actions=element('div',null,'action-row'),output=element('div');output.setAttribute('role','status');
+ let root=document.querySelector('#import-ui');
+ if(document.body.dataset.screen==='data-import'){
+  const sources=[
+   ['FOCUS billing export','Standardised billing and usage charges.','M4 3h12l4 4v14H4z M8 11h8m-8 4h8'],
+   ['Cloud billing','Costs from AWS, Google Cloud and Azure.','M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.5 4.5 0 0 0 1 9z'],
+   ['AI gateway logs','Request volume and routing by service.','M3 6h6v5H3z M15 14h6v5h-6z M9 8h5v8h1'],
+   ['Model provider usage','Input and output tokens by model.','M4 20V9m6 11V4m6 16v-8m5 8H2'],
+   ['Copilot and software seat reports','Assigned seats and active users.','M5 20v-3a5 5 0 0 1 10 0v3 M10 4a3 3 0 1 0 .01 0 M16 12q5 0 5 5'],
+   ['CSV file upload','Load prices, bills, usage, outcomes and company setup.','M4 17v4h16v-4 M12 16V3m-5 5 5-5 5 5']
+  ];
+  let filesPanel;
+  for(const [name,description,path] of sources){
+   const row=element('div',null,'connection-row'),icon=element('span',null,'connection-icon'),copy=element('div'),b=element('button','Connect','btn'),content=element('div');
+   icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+   copy.append(element('h3',name),element('p',description));row.append(icon,copy,b);root.append(row,content);content.hidden=true;
+   if(name==='CSV file upload')filesPanel=content;else content.append(element('p','Coming soon, tell us which you need','connection-note'));
+   b.setAttribute('aria-expanded','false');b.onclick=()=>{content.hidden=!content.hidden;b.setAttribute('aria-expanded',String(!content.hidden));};
+  }
+  root=filesPanel;
+ }
+ const form=element('div'),actions=element('div',null,'action-row'),output=element('div');output.setAttribute('role','status');
  root.append(form,actions,output);let revision=0;
  const chosen=pickers(form,async picked=>{
  const id=++revision,partial={},issues=[];
