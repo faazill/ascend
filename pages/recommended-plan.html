@@ -65,11 +65,11 @@
 <main class="app studio"><header class="app-head"><div><h1>Recommended plan</h1><p>Quality ratings come from the price file and are estimates of answer quality.</p></div></header>
 <div id="metrics"></div><div class="action-row"><button class="btn" id="moves-tab" aria-pressed="true">Moves</button><button class="btn" id="diagram-tab" aria-pressed="false">Diagram</button></div>
 <section id="moves"></section><section id="diagram" hidden><div class="between"><h3 id="plan-mode">Current plan</h3><button id="run" class="btn black">Run optimizer</button></div><div class="studio-tools" aria-label="Diagram controls">
-<button id="add-block">Add block</button><button id="remove-block">Remove block</button><button id="arrange">Auto-arrange</button>
+<button id="add-service">Add service</button><button id="rename-service">Rename service</button><button id="delete-service">Delete service</button><button id="add-block">Add block</button><button id="remove-block">Remove block</button><button id="arrange">Auto-arrange</button>
 <button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button>
 <button id="select-mode" aria-pressed="false">Select area</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button></div>
-<div id="notice" role="status"></div>
-<div class="workspace"><div id="viewport" tabindex="0" aria-label="Infrastructure circuit"><div id="world"><div id="lanes"></div><svg id="wires" aria-label="Monthly cost flows"></svg><div id="blocks"></div><div id="marquee" hidden></div></div></div>
+<div id="flow-check"></div><div id="notice" role="status"></div>
+<div class="workspace"><div id="viewport" tabindex="0" aria-label="Infrastructure circuit"><div id="world"><div id="frames"></div><div id="lanes"></div><svg id="wires" aria-label="Monthly cost flows"></svg><div id="blocks"></div><div id="marquee" hidden></div></div></div>
 <section class="inspector"><h3>Block settings</h3><div id="inspector"></div></section></div>
 <dialog id="palette"><h3>Add block</h3><label>Search blocks<input type="search" id="block-search"></label><div id="catalog-menu"></div><button class="btn" id="close-palette">Close</button></dialog>
 <div id="result"></div></section><section class="tuning"><h3>Weights</h3><p>Cost-heavy weights save more, quality-heavy weights keep answers safer.</p><div id="weights"></div></section></main></body></html>

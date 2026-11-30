@@ -1,273 +1,161 @@
-function startPlayground(ui) {
-  const {catalog:c,budget,save,lakh,num,node,find,metrics}=ui;
-  const P=Planner, view=find('viewport'),world=find('world');
-  let plan=ui.plan,selected=new Set(),scale=.82,pan={x:0,y:0},mode=false;
-  let history=[],future=[],worker=null,workerURL='',job=0;
-  const pointers=new Map();
-  let gesture=null,diagramWidth,diagramHeight;
-  const title=n=>c[n.code]?.item || P.structural[n.code][0];
-  const role=n=>P.role(n.code,c);
-  const snap=x=>Math.round(x/20)*20;
-  const message=t=>find('notice').textContent=t;
-  const clone=x=>JSON.parse(JSON.stringify(x));
-  const svg=(name,attrs={})=>{
-    const element=document.createElementNS('http://www.w3.org/2000/svg',name);
-    Object.entries(attrs).forEach(([k,v])=>element.setAttribute(k,v));return element;
-  };
-  function stopJob() {
-    job++;
-    if(worker)worker.terminate();worker=null;
-    if(workerURL)URL.revokeObjectURL(workerURL);workerURL='';
-    find('run').disabled=false;
-  }
-  function remember() {
-    stopJob();history.push(clone(plan));if(history.length>60)history.shift();future=[];
-  }
-  function persist(){save({circuit:plan});}
-  function change(action,financial=true) {
-    remember();action();
-    if(financial)delete plan.result;
-    persist();render();
-  }
-  function traverse(from,forward,visited=new Set()) {
-    if(visited.has(from))return visited;visited.add(from);
-    for(const [a,b] of plan.edges)if((forward?a:b)===from)traverse(forward?b:a,forward,visited);
-    return visited;
-  }
-  function transform(){
-    world.style.transform='translate('+pan.x+'px,'+pan.y+'px) scale('+scale+')';
-  }
-  function point(e) {
-    const r=view.getBoundingClientRect();
-    return {x:(e.clientX-r.left-pan.x)/scale,y:(e.clientY-r.top-pan.y)/scale};
-  }
-  function zoom(factor,x,y) {
-    const old=scale;scale=Math.max(.15,Math.min(2,scale*factor));
-    pan={x:x-(x-pan.x)*scale/old,y:y-(y-pan.y)*scale/old};transform();
-  }
-  function layout() {
-    diagramWidth=Math.max(1680,...plan.nodes.map(n=>n.x+230));
-    diagramHeight=Math.max(490,...plan.nodes.map(n=>n.y+160));
-    world.style.width=diagramWidth+'px';world.style.height=diagramHeight+'px';
-    find('lanes').replaceChildren(...P.lanes.map((l,i)=>{
-      const el=node('span',l);el.style.left=(20+i*240)+'px';return el;
-    }));
-    transform();
-  }
-  function fit(){
-    scale=Math.min(1.1,(view.clientWidth-12)/diagramWidth,(view.clientHeight-12)/diagramHeight);
-    pan={x:5,y:5};transform();
-  }
-  function highlight(a,b,on) {
-    const upstream=traverse(a,false),downstream=traverse(b,true);
-    find('blocks').querySelectorAll('.block').forEach(el=>el.classList.toggle('lit',on && (upstream.has(el.dataset.id)||downstream.has(el.dataset.id))));
-    find('wires').querySelectorAll('g').forEach(g=>g.classList.toggle('lit',on && ((upstream.has(g.dataset.a)&&upstream.has(g.dataset.b))||(downstream.has(g.dataset.a)&&downstream.has(g.dataset.b))||(g.dataset.a===a&&g.dataset.b===b))));
-  }
-  function wires() {
-    const el=find('wires');el.replaceChildren();
-    const nodes=new Map(plan.nodes.map(n=>[n.id,n]));
-    const incoming={},outgoing={};
-    for(const [a,b] of plan.edges){(outgoing[a]??=[]).push(b);incoming[b]=(incoming[b]||0)+1;}
-    const cache={},unpriced=new Set();
-    // Allocate shared downstream services equally among their incoming calls.
-    function flow(id) {
-      if(cache[id]!==undefined)return cache[id];
-      const cost=P.charge(nodes.get(id),c);
-      const children=outgoing[id]||[];
-      const downstream=children.reduce((v,b)=>v+flow(b)/incoming[b],0);
-      if(cost===null || children.some(b=>unpriced.has(b)))unpriced.add(id);
-      return cache[id]=(cost||0)+downstream;
-    }
-    const total=P.summary(plan,c).total;
-    plan.edges.forEach(([a,b],i)=>{
-      const n=nodes.get(a),m=nodes.get(b);if(!n||!m)return;
-      const amount=flow(b)/incoming[b],share=total?amount/total:0;
-      const x=n.x+184,y=n.y+51,tx=m.x,ty=m.y+51;
-      const mid=x+14+(i%3)*7;
-      const transit=Math.max(32,Math.min(n.y,m.y)-14-(i%4)*7);
-      let path,labelX,labelY;
-      if(Math.abs(y-ty)<1 || tx<=x) {
-        path='M'+x+' '+y+' H'+mid+' V'+transit+' H'+(tx-12)+' V'+ty+' H'+tx;
-        labelX=(mid+tx-12)/2;labelY=transit-4;
-      } else {
-        path='M'+x+' '+y+' H'+mid+' V'+ty+' H'+tx;
-        labelX=mid;labelY=(ty+y)/2-5;
-      }
-      const g=svg('g');g.dataset.a=a;g.dataset.b=b;
-      const stroke=svg('path',{d:path,class:'wire','stroke-width':1+4*Math.sqrt(share)});
-      const hit=svg('path',{d:path,class:'wire-hit'});
-      const dot=svg('circle',{r:2.4,class:'moving-dot'});
-      dot.append(svg('animateMotion',{dur:(5-3.8*Math.min(1,Math.sqrt(share)))+'s',path,repeatCount:'indefinite'}));
-      const label=svg('text',{x:labelX,y:labelY,'text-anchor':'middle'});label.textContent=lakh(amount)+'/mo'+(unpriced.has(b)?' + unpriced':'');
-      const desc=svg('title');desc.textContent=title(n)+' → '+title(m)+' · '+ui.money(amount)+'/month';
-      g.append(desc,hit,stroke,svg('circle',{cx:mid,cy:tx<=x||Math.abs(y-ty)<1?transit:ty,r:2.6}),dot,label);
-      g.onpointerenter=()=>highlight(a,b,true);g.onpointerleave=()=>highlight(a,b,false);el.append(g);
-    });
-  }
-  function selector() {
-    for(const el of find('blocks').children)el.classList.toggle('selected',selected.has(el.dataset.id));
-    find('remove-block').disabled=!selected.size;
-  }
-  function inputs() {
-    const panel=find('inspector');panel.replaceChildren();
-    const nodes=plan.nodes.filter(n=>selected.has(n.id));
-    if(nodes.length!==1){panel.append(node('p',nodes.length?nodes.length+' blocks selected':'Select a block to edit its usage.'));return;}
-    const n=nodes[0],r=c[n.code];panel.append(node('h4',title(n)));
-    function field(key,label) {
-      const wrap=node('label',label),input=node('input');input.type='number';input.min=key==='qty'?1:0;
-      input.step='any';input.value=n[key];wrap.append(input);panel.append(wrap);
-      let started=false;
-      input.oninput=()=>{
-        const v=input.valueAsNumber;
-        if(!Number.isFinite(v)||v<Number(input.min))return;
-        if(!started){remember();started=true;}
-        n[key]=v;delete plan.result;persist();render(false);
-      };
-      input.onchange=()=>{started=false;input.value=n[key];};
-    }
-    if(n.task)panel.append(node('p',n.task));
-    if(plan.result) {
-      const previous=plan.result.previousGains?.[n.id];
-      if(previous!==undefined)panel.append(node('p','Best swap before optimization: +'+num(previous)+' score points.'));
-      panel.append(node('p','Best swap now: +'+num(plan.result.gains[n.id]||0)+' score points.'));
-    }
-    if(r || n.code==='traffic')field('qty',n.code==='traffic'?'Requests per month':r.unit==='GPU hours'||r.unit==='hour'?'Quantity':'Quantity ('+r.unit+')');
-    if(r?.layer==='Models'){field('input','Input tokens per month');field('output','Output tokens per month');}
-    if(r?.unit==='hour')field('hours','Hours per month, per unit');
-    if(r?.category==='Self-hosted model')panel.append(node('p','GPU time is billed on the compute block.'));
-    if(r)panel.append(node('small',r.quality==null?'Score uses price confidence.':'Score uses catalog quality.'));
-  }
-  function nodes() {
-    const group=find('blocks'),total=P.summary(plan,c).total;
-    const keep=new Set();
-    for(const n of plan.nodes){
-      let el=[...group.children].find(el=>el.dataset.id===n.id);
-      if(!el){el=node('div',undefined,'block');el.dataset.id=n.id;el.tabIndex=0;group.append(el);}
-      keep.add(el);el.style.left=n.x+'px';el.style.top=n.y+'px';
-      const amount=P.charge(n,c);
-      el.replaceChildren(node('small',n.task || c[n.code]?.category || 'Routing'),node('strong',title(n)),
-        node('span',amount===null?'Check price':lakh(amount)+' / month'),
-        node('small',num(total?100*amount/total:0)+'% · Score '+P.grade(n,c)+(plan.result?' · Swap +'+num(plan.result.gains[n.id]||0):'')));
-      for(const dir of ['in','out']){
-        const port=node('button',undefined,'port '+dir);port.type='button';port.dataset.port=dir;
-        port.setAttribute('aria-label',(dir==='in'?'Input':'Output')+' port, '+title(n));el.append(port);
-      }
-      el.onkeydown=e=>{if(e.key==='Enter'){selected=new Set([n.id]);selector();inputs();}};
-    }
-    [...group.children].filter(el=>!keep.has(el)).forEach(el=>el.remove());
-    selector();
-  }
-  function result() {
-    const el=find('result');el.replaceChildren();const r=plan.result;if(!r)return;
-    el.append(node('h3','Optimization result'),node('p',num(r.tested)+' feasible combinations · '+num(r.pareto)+' Pareto outcomes'));
-    const scroll=node('div',undefined,'scroll'),table=node('table'),head=table.createTHead().insertRow();['Metric','Before','After'].forEach(l=>head.append(node('th',l)));
-    const body=table.createTBody();
-    for(const [label,k,format] of [['Monthly cost','total',lakh],['Quality','quality',num],['Over-budget months','risk',v=>num(v*100)+'%'],['Effort','effort',num]]){
-      const tr=body.insertRow();[label,format(r.before[k]),format(r.after[k])].forEach(v=>tr.insertCell().textContent=v);
-    }
-    const diff=r.before.total-r.after.total,tr=body.insertRow();tr.insertCell().textContent=diff>=0?'Monthly saving':'Monthly increase';tr.insertCell().textContent='–';tr.insertCell().append(ui.tag(lakh(Math.abs(diff)),diff>=0?'green':'red'));
-    scroll.append(table);el.append(scroll);
-  }
-  function render(inspect=true) {
-    const s=P.summary(plan,c);
-    metrics([['Monthly cost',lakh(s.total),s.unknown.length?'Unpriced items excluded':'current plan'],['Cost per 1,000 requests',s.requests?ui.money(s.total*1000/s.requests):'–','forecast'],['Monthly budget',lakh(budget),'workspace']]);
-    layout();nodes();wires();if(inspect)inputs();result();
-    find('undo').disabled=!history.length;find('redo').disabled=!future.length;
-    [...find('weights').querySelectorAll('input')].forEach((input,i)=>{input.value=plan.weights[i];input.previousElementSibling.textContent=plan.weights[i]+'%';});
-  }
-  function remove(){
-    if(!selected.size)return;
-    change(()=>{plan.nodes=plan.nodes.filter(n=>!selected.has(n.id));plan.edges=plan.edges.filter(([a,b])=>!selected.has(a)&&!selected.has(b));selected.clear();});
-  }
-  function restore(from,to) {
-    if(!from.length)return;stopJob();to.push(clone(plan));plan=from.pop();selected.clear();persist();render();
-  }
-  find('undo').onclick=()=>restore(history,future);find('redo').onclick=()=>restore(future,history);
-  find('remove-block').onclick=remove;
-  find('reset').onclick=()=>{change(()=>{plan=P.initial(c);selected.clear();});fit();};
-  find('arrange').onclick=()=>{change(()=>P.arrange(plan,c),false);fit();};
-  find('fit').onclick=fit;
-  find('zoom-in').onclick=()=>zoom(1.25,view.clientWidth/2,view.clientHeight/2);
-  find('zoom-out').onclick=()=>zoom(.8,view.clientWidth/2,view.clientHeight/2);
-  find('select-mode').onclick=e=>{mode=!mode;e.currentTarget.setAttribute('aria-pressed',mode);};
-  function menu() {
-    const list=find('catalog-menu'),query=find('block-search').value.toLowerCase();list.replaceChildren();
-    const groups=[['Routing',Object.entries(P.structural).map(([id,[item]])=>({id,item}))],...P.layers.map(l=>[l,Object.values(c).filter(r=>r.layer===l)])];
-    for(const [layer,items] of groups) {
-      const subset=items.filter(r=>(r.item+' '+layer+' '+(r.vendor||'')).toLowerCase().includes(query));
-      if(!subset.length)continue;
-      list.append(node('h4',layer));
-      for(const r of subset){
-        const btn=node('button',r.item);list.append(btn);
-        btn.onclick=()=>{
-          const id='b'+Date.now().toString(36);
-          change(()=>{
-            const n=P.block(id,r.id);if(r.id==='traffic')n.qty=500000;
-            const lane=P.laneOf[role(n)];n.x=20+lane*240;
-            n.y=Math.max(60,...plan.nodes.filter(b=>P.laneOf[role(b)]===lane).map(b=>b.y+180));
-            if(r.layer==='Models')n.task='Model task';
-            plan.nodes.push(n);
-            const parents={api:'router',self:'router',monitor:'api',gpu:'server',server:'self',storage:'vector',vector:'gateway',postgres:'gateway',hosting:'gateway',compute:'gateway',rerank:'vector',people:'monitor',router:'gateway',gateway:'traffic',network:'gateway'};
-            const parent=plan.nodes.find(b=>role(b)===parents[role(n)]);
-            function link(a,b){if(P.validEdge(plan,a,b,c))plan.edges.push([a,b]);}
-            if(parent)link(parent.id,id);
-            for(const other of plan.nodes) {
-              if(['api','self'].includes(role(n))&&role(other)==='monitor')link(id,other.id);
-              if(role(n)==='monitor'&&['api','self'].includes(role(other)))link(other.id,id);
-              if(role(n)==='self'&&role(other)==='server')link(id,other.id);
-              if(role(n)==='server'&&role(other)==='gpu')link(id,other.id);
-            }
-            selected=new Set([id]);pan={x:40-n.x*scale,y:75-n.y*scale};
-          });
-          find('palette').close();
-        };
-      }
-    }
-  }
-  find('add-block').onclick=()=>{find('block-search').value='';menu();find('palette').showModal();find('block-search').focus();};
-  find('block-search').oninput=menu;find('close-palette').onclick=()=>find('palette').close();
-  ['Quality','Cost','Risk'].forEach((label,i)=>{
-    const wrap=node('label',label+' '),out=node('output'),input=node('input');input.type='range';input.min=0;input.max=100;
-    input.value=plan.weights[i];out.textContent=input.value+'%';wrap.append(out,input);find('weights').append(wrap);
-    input.oninput=()=>out.textContent=input.value+'%';
-    input.onchange=()=>change(()=>{plan.weights[i]=Number(input.value);});
-  });
-  find('run').onclick=()=>{
-    stopJob();if(!plan.weights.some(Boolean)){message('Set at least one weight above zero.');return;}
-    const token=job;find('run').disabled=true;message('Evaluating plans and replaying 10,000 months…');
-    const code='const P=('+createPlanner.toString()+')();onmessage=e=>{try{postMessage(P.optimize(...e.data))}catch(err){postMessage({error:err.message})}}';
-    const finishRun=r=>{
-      if(token!==job)return;
-      stopJob();if(r.error){message(r.error);return;}
-      world.classList.remove('updated');void world.offsetWidth;world.classList.add('updated');
-      change(()=>{plan=r.plan;plan.result={before:r.before,after:r.after,gains:r.gains,previousGains:r.previousGains,tested:r.tested,pareto:r.pareto};selected.clear();},false);
-      message('Optimized plan saved.');
-    };
-    function runInChunks() {
-      if(worker){worker.terminate();worker=null;}
-      const search=P.searchPlans(clone(plan),c,budget);
-      function next() {
-        if(token!==job)return;
-        try {
-          const step=search.next();
-          if(step.done)finishRun(step.value);else setTimeout(next,0);
-        } catch(err){finishRun({error:err.message});}
-      }
-      setTimeout(next,0);
-    }
-    try {
-      workerURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));worker=new Worker(workerURL);
-      worker.onmessage=e=>finishRun(e.data);
-      worker.onerror=e=>{e.preventDefault();runInChunks();};
-      worker.postMessage([plan,c,budget]);
-    } catch {runInChunks();}
-
-  };
+'use strict';
+let disposeDiagram;
+function startDiagram(){
+ disposeDiagram?.();
+ const listeners=new AbortController(),opts={signal:listeners.signal},find=byId,view=find('viewport'),world=find('world');
+ let model=state.inputs,r=state.result,c=Object.fromEntries(model.prices.map(p=>[p.id,p]));
+ const key='ascend_layout_v1:'+model.setup.company,initialLayout=()=>({pos:{},offset:{},edges:[],hidden:[],extra:[],names:{},optimized:false});
+ let diagram=Store.get(key)||initialLayout(),plan={nodes:[],edges:[]},selected=new Set(),service=model.setup.tasks[0]?.id,scale=1,pan={x:0,y:0},mode=false;
+ let history=[],future=[],gesture=null,diagramWidth=1700,diagramHeight=600,frames=[],editSerial=0;
+ const pointers=new Map(),snap=x=>Math.round(x/20)*20,clone=structuredClone;
+ const message=t=>find('notice').textContent=t;
+ const svg=(type,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',type);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;};
+ const lanes=['Users and traffic','App and gateway','Models','GPUs and compute','Data','Tooling','People'];
+ const lane=n=>({traffic:0,router:1,model:2,gpu:3,compute:3,data:4,tool:5,people:6})[n.role];
+ function assetRole(p){if(p?.category==='GPU')return 'gpu';if(p?.layer==='Models')return 'model';if(p?.layer==='Data and storage'||p?.category==='Vector database'||p?.id==='I02')return 'data';if(p?.layer==='People and other')return 'people';return p?.layer==='Tooling'?'tool':'compute';}
+ function build(){
+ const nodes=[],groups=[...model.setup.tasks.map(t=>({id:t.id,name:t.name})),{id:'shared',name:'Shared'}];
+ let y=60;frames=[];
+ for(const g of groups){
+ const items=[],t=r.tasks.find(t=>t.id===g.id),after=diagram.optimized,rows=Array(lanes.length).fill(0),off=diagram.offset[g.id]||{x:0,y:0};
+ const add=(id,role,name,props={})=>items.push({id,g:g.id,role,name,...props});
+ if(g.id!=='shared'){
+ add(g.id+'/traffic','traffic','Traffic');add(g.id+'/router','router','Router');
+ const parts=t?(after?t.partsAfter:t.partsBefore):[];
+ const ids=new Set(parts.map(p=>p.model));
+ if(!after)model.usage.filter(u=>u.task===g.id).forEach(u=>ids.add(u.model));
+ for(const id of ids){
+ const part=parts.find(p=>p.model===id),mov=r.moves.find(m=>m.task===g.id&&m.id===g.id+':model');
+ add(g.id+'/'+id,'model',c[id]?.item||id,{price:id,cost:part?.monthly,score:part?.quality,move:mov,task:t,usage:part,locked:false});
+ }
+ if(after&&t?.cacheAfter)add(g.id+'/cache','tool','Cache',{cost:t.cacheAfter});
+ }
+ for(const a of r.assets.filter(a=>(a.task||'shared')===g.id)){
+ const p=c[a.price_id],m=r.moves.find(m=>m.id===a.id||m.affected?.includes(a.id));
+ let cost=a.monthly,name=a.name,move=m;
+ if(after&&m?.affected){const retained=m.affected[0]===a.id;cost=retained?m.newMonthly:0;if(retained)name=c[m.newPriceId]?.item||name;}
+ else if(after&&m)cost=a.monthly-m.saving;
+ if(m?.affected?.length>1)move=null;
+ add('asset/'+a.id,assetRole(p),name,{asset:a,price:a.price_id,cost,score:p?.quality?+p.quality:null,locked:a.locked,move,groupMove:m?.affected?.length>1?m:null});
+ }
+ if(g.id==='shared')for(const a of r.people)add('person/'+a.price_id,'people',a.name,{cost:a.monthly,excluded:true});
+ for(const b of diagram.extra.filter(b=>b.g===g.id))add(b.id,assetRole(c[b.price]),c[b.price]?.item||b.price,{price:b.price});
+ for(const n of items.filter(n=>!diagram.hidden.includes(n.id))){
+ const l=lane(n),i=rows[l]++,pos=diagram.pos[n.id];n.x=(pos?.x??(20+l*240))+off.x;n.y=(pos?.y??(y+80+i*160))+off.y;nodes.push(n);
+ }
+ const h=120+Math.max(1,...rows)*160;
+ frames.push({...g,t,x:off.x,y:y+off.y,h});y+=h+60;
+ }
+ plan={nodes,edges:diagram.edges.filter(e=>nodes.some(n=>n.id===e[0])&&nodes.some(n=>n.id===e[1]))};
+ }
+ function snapshot(){return {diagram:clone(diagram),model:clone(model)};}
+ function remember(){history.push(snapshot());if(history.length>40)history.shift();future=[];}
+ function persist(){Store.set(key,diagram);}
+ function change(fn){remember();fn();persist();render();}
+ async function applyData(next,log=true){
+ const serial=++editSerial;
+ const issues=validate(next);if(issues.some(i=>i.level==='error')){message(issues.map(i=>i.text).join(' '));return false;}
+ try{if(!await analyzeSet(next,state.options)||serial!==editSerial)return false;
+ if(log)remember();model=next;r=state.result;cachedInputs=model;Store.set(storageKey,asRaw(model));diagram.optimized=false;persist();render();return true;
+ }catch(e){message(e.message);return false;}
+ }
+ async function restore(from,to){if(!from.length)return;const old=from.pop();to.push(snapshot());await applyData(old.model,false);diagram=old.diagram;persist();selected.clear();render();}
+ function selector(){for(const el of find('blocks').children)el.classList.toggle('selected',selected.has(el.dataset.id));find('remove-block').disabled=!selected.size;}
+ function transform(){world.style.transform='translate('+pan.x+'px,'+pan.y+'px) scale('+scale+')';}
+ function point(e){const rect=view.getBoundingClientRect();return {x:(e.clientX-rect.left-pan.x)/scale,y:(e.clientY-rect.top-pan.y)/scale};}
+ function zoom(f,x,y){const old=scale;scale=Math.max(.32,Math.min(2,scale*f));pan={x:x-(x-pan.x)*scale/old,y:y-(y-pan.y)*scale/old};transform();}
+ function fit(){scale=Math.max(.64,Math.min(1,view.clientWidth/diagramWidth,view.clientHeight/diagramHeight));pan={x:0,y:0};transform();}
+ function layout(){
+ diagramHeight=Math.max(...frames.map(f=>f.y+f.h+40),...plan.nodes.map(n=>n.y+140));diagramWidth=Math.max(1710,...plan.nodes.map(n=>n.x+220));
+ world.style.width=diagramWidth+'px';world.style.height=diagramHeight+'px';
+ find('lanes').replaceChildren(...lanes.map((l,i)=>{const s=element('span',l);s.style.left=20+i*240+'px';return s;}));
+ find('frames').replaceChildren(...frames.map(f=>{const box=element('div',null,'service-frame');box.style.cssText='left:'+f.x+'px;top:'+f.y+'px;width:1690px;height:'+f.h+'px';
+ const t=f.t,after=diagram.optimized,title=element('button',diagram.names[f.id]||f.name,'frame-title');title.dataset.group=f.id;
+ box.append(title);if(t)box.append(element('span',' · '+lakh(after?t.fullAfter:t.fullBefore)+' / month · '+inr(after?t.perOutcomeAfter:t.perOutcomeBefore)+' per '+t.unit+' · Quality '+number(after?t.qualityAfter:t.qualityBefore)),tag('estimate'));return box;}));transform();
+ }
+ function nodes(){const group=find('blocks');group.replaceChildren();
+ for(const n of plan.nodes){const el=element('div',null,'block');el.tabIndex=0;el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';
+ el.append(element('small',n.locked?'▣ LOCKED · '+n.asset.committed_until:'FLEXIBLE'),element('strong',n.name),element('span',n.cost!=null?lakh(n.cost)+' / month':'Cost unavailable'));
+ if(n.excluded)el.append(tag('not counted in AI spend'));else if(n.cost!=null)el.append(element('small',percent(n.cost/r.spend.total*100)+' of spend'+(n.score!=null?' · Score '+number(n.score)+' (estimate)':'')));
+ if(!plan.edges.some(e=>e.includes(n.id)))el.append(tag('not connected'));
+ if(!n.locked&&n.price)el.append(element('small',n.move?'Swap saves '+lakh(n.move.saving)+' a month':n.groupMove?'See combined tool move':'No swap'));
+ for(const dir of ['in','out']){const port=element('button',null,'port '+dir);port.dataset.port=dir;port.setAttribute('aria-label',dir+' port for '+n.name);el.append(port);}
+ el.onkeydown=e=>{if(e.key==='Enter'){service=n.g;selected=new Set([n.id]);selector();inputs();}};group.append(el);
+ }selector();}
+ function wires(){
+ const host=find('wires');host.replaceChildren();let allocated=0;const labels=[];
+ for(const [a,b] of plan.edges){const n=plan.nodes.find(n=>n.id===a),m=plan.nodes.find(n=>n.id===b);
+ const value=m.excluded?0:m.cost??0;allocated+=value;
+ const x=n.x+184,y=n.y+60,tx=m.x,ty=m.y+60,via=Math.min(n.y,m.y)-12;
+ let labelY=via;const lx=(x+tx)/2;while(labels.some(l=>Math.abs(l.x-lx)<140&&Math.abs(l.y-labelY)<20)||frames.some(f=>labelY>=f.y&&labelY<f.y+34)||labelY<40){labelY+=22;}
+ labels.push({x:lx,y:labelY});const path='M'+x+' '+y+'h12 V'+labelY+' H'+(tx-12)+' V'+ty+' H'+tx;
+ const g=svg('g',{});g.dataset.a=a;g.dataset.b=b;const shares=Math.sqrt(value/(r.spend.total||1));
+ g.append(svg('path',{d:path,class:'wire-hit'}),svg('path',{d:path,class:'wire','stroke-width':1+4*shares}),svg('circle',{cx:x+12,cy:labelY,r:2.5}));
+ const dot=svg('circle',{r:2.5,class:'moving-dot'});dot.append(svg('animateMotion',{path,dur:(5-3*Math.min(1,shares))+'s',repeatCount:'indefinite'}));g.append(dot);
+ const text=svg('text',{x:lx,y:labelY+3,'text-anchor':'middle'});text.textContent=inr(value)+'/month';g.append(svg('rect',{x:lx-68,y:labelY-9,width:136,height:15,fill:'white'}),text);
+ function related(id,dir,set){if(set.has(id))return;set.add(id);for(const e of plan.edges)if(e[dir]===id)related(e[1-dir],dir,set);}
+ g.onpointerenter=()=>{const seen=new Set();related(a,1,seen);related(b,0,seen);for(const el of find('blocks').children)el.classList.toggle('lit',seen.has(el.dataset.id));for(const el of host.children)el.classList.toggle('lit',seen.has(el.dataset.a)&&seen.has(el.dataset.b));};
+ g.onpointerleave=()=>world.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'));host.append(g);
+ }const total=diagram.optimized?r.totals.after:r.spend.total;
+ find('flow-check').textContent='Connected cost '+lakh(allocated)+' of '+lakh(total)+(Math.abs(total-allocated)<.01?' ✓':'');
+ }
+ function inputs(){
+ const host=find('inspector'),n=plan.nodes.find(n=>selected.has(n.id));host.replaceChildren();host.parentElement.hidden=!n;
+ find('viewport').parentElement.classList.toggle('no-selection',!n);
+ if(!n)return;service=n.g;host.append(element('h4',n.name),tag(n.locked?'LOCKED':'FLEXIBLE'));
+ if(n.asset?.committed_until)host.append(element('p','Committed until '+n.asset.committed_until));
+ function field(name,value,fn,locked){const label=element('label',name),input=element('input');input.type='number';input.min=0;input.step='any';input.value=value;input.readOnly=!!locked;label.append(input);host.append(label);input.onchange=async()=>{if(input.value!==''&&input.reportValidity())await fn(+input.value);};}
+ if(n.asset){for(const k of ['qty','hours'].filter(k=>n.asset[k]!=null))field(k==='qty'?'Quantity':'Monthly hours',n.asset[k],v=>{const next=clone(model);next.setup.assets.find(a=>a.id===n.asset.id)[k]=v;return applyData(next);},n.locked);
+ host.append(element('p','Unit price '+inr(+c[n.price]?.price_inr)));if(n.locked)host.append(element('p',r.contracts.find(v=>v.id===n.asset.id)?.note));}
+ if(n.usage&&!diagram.optimized){
+ const entries=model.usage.filter(u=>u.task===n.g&&u.model===n.price).sort((a,b)=>b.month.localeCompare(a.month)),latest=entries[0];
+ if(latest)for(const k of ['requests','in_mtok','out_mtok'])field(latest.month+' '+({requests:'requests',in_mtok:'input million tokens',out_mtok:'output million tokens'})[k],latest[k],v=>{const next=clone(model);next.usage[model.usage.indexOf(latest)][k]=String(v);return applyData(next);});
+ }
+ if(n.task){const label=id=>c[id]?.item||id;host.append(element('p','Recommended: '+[n.task.plan.primary,n.task.plan.easy].filter(Boolean).map(label).join(' + ')));
+ r.moves.filter(v=>v.task===n.g).forEach(v=>host.append(element('p',v.notes)));}
+ }
+ function valid(a,b){const n=plan.nodes.find(x=>x.id===a),m=plan.nodes.find(x=>x.id===b);
+ if(!n||!m||a===b||n.g!==m.g&&n.g!=='shared'&&m.g!=='shared'||plan.edges.some(e=>e[1]===b))return false;
+ const types={traffic:['router'],router:['model','compute','data','tool'],model:['gpu','data','tool','people'],data:['tool','people'],compute:['tool','gpu','data'],tool:['people']};return !!types[n.role]?.includes(m.role);}
+ async function remove(){if(!selected.size)return;if(plan.nodes.some(n=>selected.has(n.id)&&n.locked)){message('Locked items must stay in the plan.');return;}
+ change(()=>{diagram.hidden.push(...selected);diagram.edges=diagram.edges.filter(e=>!selected.has(e[0])&&!selected.has(e[1]));selected.clear();});}
+ function render(){build();layout();nodes();wires();inputs();find('undo').disabled=!history.length;find('redo').disabled=!future.length;
+ find('plan-mode').textContent=diagram.optimized?'Optimized plan':'Current plan';
+ const result=find('result');result.replaceChildren();
+ if(diagram.optimized){
+ const rows=r.tasks.map(t=>[t.name,lakh(t.fullBefore),lakh(t.fullAfter),number(t.qualityBefore)+' → '+number(t.qualityAfter),tag(lakh(t.fullBefore-t.fullAfter),'green')]);
+ for(const t of r.tasks){for(const id of new Set([...t.partsBefore,...t.partsAfter].map(b=>b.model))){const before=t.partsBefore.find(p=>p.model===id),after=t.partsAfter.find(p=>p.model===id);const diff=(before?.monthly||0)-(after?.monthly||0);rows.push([t.name+' / '+(c[id]?.item||id),lakh(before?.monthly||0),lakh(after?.monthly||0),number((after||before).quality),tag(lakh(diff),diff<0?'red':'green')]);}}
+ for(const a of r.assets){const n=plan.nodes.find(n=>n.asset?.id===a.id);rows.push([a.name,lakh(a.monthly),lakh(n?.cost),'Unscored',n?lakh(a.monthly-n.cost):'Unavailable']);}
+ result.append(table(['Service or block','Before','After','Quality (estimate)','Saving'],rows));}
+ }
+ find('run').onclick=async()=>{try{await analyzeSet(model,state.options);r=state.result;change(()=>diagram.optimized=true);world.classList.remove('updated');void world.offsetWidth;world.classList.add('updated');planScreen(r);}catch(e){message(e.message);}};
+ find('undo').onclick=()=>restore(history,future);find('redo').onclick=()=>restore(future,history);find('remove-block').onclick=remove;
+ find('arrange').onclick=()=>{change(()=>{diagram.pos={};diagram.offset={};});fit();};
+ find('reset').onclick=()=>{change(()=>diagram=initialLayout());fit();};find('fit').onclick=fit;
+ find('select-mode').onclick=e=>{mode=!mode;e.currentTarget.setAttribute('aria-pressed',mode);};
+ find('zoom-in').onclick=()=>zoom(1.25,view.clientWidth/2,view.clientHeight/2);find('zoom-out').onclick=()=>zoom(.8,view.clientWidth/2,view.clientHeight/2);
+ find('add-service').onclick=async()=>{const template=model.setup.tasks.find(t=>t.id===service)||model.setup.tasks[0];if(!template){message('Import task assumptions first.');return;}
+ const name=prompt('New service name. Copy workload and assumptions from '+template.name+'?');if(!name?.trim())return;
+ const next=clone(model),id='service-'+Date.now().toString(36);next.setup.tasks.push({...template,name:name.trim(),id});
+ for(const k of ['usage','outcomes'])next[k].push(...next[k].filter(u=>u.task===template.id).map(u=>({...u,task:id})));await applyData(next);};
+ find('rename-service').onclick=async()=>{const next=clone(model),t=next.setup.tasks.find(t=>t.id===service);if(!t)return message('Select a service first.');const name=prompt('Service name',t.name);if(name?.trim()){t.name=name.trim();await applyData(next);}};
+ find('delete-service').onclick=async()=>{const t=model.setup.tasks.find(t=>t.id===service);if(!t)return message('Select a service first.');if(model.setup.tasks.length<=1)return message('Keep at least one service.');if(!confirm('Delete '+t.name+' and its task workload?'))return;
+ const next=clone(model);next.setup.tasks=next.setup.tasks.filter(t=>t.id!==service);for(const k of ['usage','outcomes'])next[k]=next[k].filter(u=>u.task!==service);for(const a of next.setup.assets)if(a.task===service)delete a.task;await applyData(next);};
+ function menu(){const host=find('catalog-menu'),q=find('block-search').value.toLowerCase();host.replaceChildren();for(const l of layers){const rows=model.prices.filter(p=>p.layer===l&&(p.item+' '+p.vendor).toLowerCase().includes(q));if(!rows.length)continue;host.append(element('h4',l));rows.forEach(p=>host.append(btn(p.item,async()=>{
+ const g=service||'shared';if(p.layer==='Models'&&plan.nodes.some(n=>n.g===g&&n.price===p.id)){message('This service already contains that model.');find('palette').close();return;}
+ const id='block-'+Date.now().toString(36);if(p.layer!=='Models'&&p.price_inr!==''){
+ const amount=prompt('Quantity in '+p.unit);if(amount==null||!amount.trim()||!Number.isFinite(+amount)||+amount<=0)return;
+ const asset={id,name:p.item,layer:p.layer,price_id:p.id,qty:+amount,locked:false,task:g};
+ if(p.unit==='hour'){const hours=prompt('Hours per month');if(!hours||!Number.isFinite(+hours)||+hours<=0)return;asset.hours=+hours;}
+ const next=clone(model);next.setup.assets.push(asset);await applyData(next);
+ }else change(()=>diagram.extra.push({id,price:p.id,g}));find('palette').close();
+ })));}}
+ find('add-block').onclick=()=>{menu();find('palette').showModal();};find('block-search').oninput=menu;find('close-palette').onclick=()=>find('palette').close();
   view.addEventListener('wheel',e=>{
     e.preventDefault();const r=view.getBoundingClientRect();
     if(e.shiftKey || Math.abs(e.deltaX)>Math.abs(e.deltaY)){pan.x-=e.deltaX||e.deltaY;pan.y-=e.deltaX?e.deltaY:0;transform();}
     else zoom(Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);
-  },{passive:false});
+  },{passive:false,signal:listeners.signal});
   const dist=([a,b])=>Math.hypot(a.x-b.x,a.y-b.y);
   const center=([a,b])=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   view.onpointerdown=e=>{
@@ -280,6 +168,7 @@ function startPlayground(ui) {
       const pts=[...pointers.values()];gesture={type:'pinch',distance:dist(pts),center:center(pts)};return;
     }
     const start=point(e),block=e.target.closest('.block'),port=e.target.closest('.port');
+    const frame=e.target.closest('.frame-title');if(frame){service=frame.dataset.group;gesture={type:'frame',id:service,start,orig:clone(diagram.offset[service]||{x:0,y:0})};return;}
     if(port){gesture={type:'wire',from:block.dataset.id,dir:port.dataset.port,start};return;}
     if(block){
       if(e.shiftKey && selected.has(block.dataset.id))selected.delete(block.dataset.id);
@@ -301,10 +190,11 @@ function startPlayground(ui) {
     }
     const pt=point(e);
     if(g.type==='pan'){pan={x:g.orig.x+e.clientX-g.x,y:g.orig.y+e.clientY-g.y};transform();}
+    if(g.type==='frame'){if(!g.saved){remember();g.saved=true;}diagram.offset[g.id]={x:snap(g.orig.x+pt.x-g.start.x),y:snap(g.orig.y+pt.y-g.start.y)};build();layout();nodes();wires();}
     if(g.type==='move'){
       const dx=snap(pt.x-g.start.x),dy=snap(pt.y-g.start.y);if(!dx&&!dy&&!g.saved)return;
       if(!g.saved){remember();g.saved=true;}
-      for(const [n,x,y] of g.orig){n.x=Math.max(0,x+dx);n.y=Math.max(40,y+dy);}
+      for(const [n,x,y] of g.orig){n.x=Math.max(0,x+dx);n.y=Math.max(40,y+dy);const off=diagram.offset[n.g]||{x:0,y:0};diagram.pos[n.id]={x:n.x-off.x,y:n.y-off.y};}
       layout();nodes();wires();
     }
     if(g.type==='box'){
@@ -325,7 +215,7 @@ function startPlayground(ui) {
       if(port && port.dataset.port!==g.dir){
         const id=port.closest('.block').dataset.id;
         const edge=g.dir==='out'?[g.from,id]:[id,g.from];
-        if(P.validEdge(plan,...edge,c)){change(()=>plan.edges.push(edge));message('Connection added.');}
+        if(valid(...edge)){change(()=>diagram.edges.push(edge));message('Connection added.');}
         else message('These ports cannot be connected.');
       }else message('Connect an output port to a compatible input port.');
     }
@@ -341,7 +231,5 @@ function startPlayground(ui) {
     if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove();}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?find('redo'):find('undo')).click();}
   };
-  render();
-  if(!ui.state.circuit)persist();
-  message('Drag to pan · Wheel or pinch to zoom · Drag between ports to connect');
+  disposeDiagram=()=>listeners.abort();render();fit();message('Drag ports to connect. Move a service by its name.');
 }

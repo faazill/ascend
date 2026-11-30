@@ -59,7 +59,7 @@ const isSelf = (P, id) => P[id] && P[id].category === 'Self-hosted model';
 function assetCost(P, a) { const p = P[a.price_id]; if (!p || !isNum(p.price)) return 0; return p.price * a.qty * (a.hours || 1); }
 
 // ---------- plan evaluation ----------
-function evalPlan(T, plan, cur, ctx) {
+function evalPlan(T, plan, cur, ctx, trace) {
   const { P, cfg } = ctx, E = cfg.effortDays;
   const cacheCut = plan.cache ? T.repeat_rate * cfg.cacheCapture : 0;
   const req = T.req * (1 - cacheCut);
@@ -69,9 +69,10 @@ function evalPlan(T, plan, cur, ctx) {
   if (plan.easy) parts.push({ model: plan.easy, share: easy, easy: true });
   let variable = 0, gpuTokens = 0, quality = 0;
   parts.forEach(pt => {
-    const m = P[pt.model], n = req * pt.share;
+    const m = P[pt.model], n = req * pt.share, priorVariable = variable;
     if (isApi(P, pt.model)) variable += n * (inTok * m.price + T.outTok * m.out) / 1e6 * (plan.batch ? 1 - cfg.batchDiscount : 1);
     else gpuTokens += n * (inTok + T.outTok);
+    if (trace) trace.push({model:pt.model,requests:n,monthly:variable-priorVariable,quality:m.quality,inputMtok:n*inTok/1e6,outputMtok:n*T.outTok/1e6});
     quality += pt.share * Math.min(98, m.quality + (pt.easy ? cfg.easyUplift : 0));
   });
   if (plan.trim) quality -= cfg.trimQualityPenalty;
@@ -287,7 +288,7 @@ function analyze(inputs, userCfg) {
     const alts = Object.values(P).filter(p => p.category === cat && isNum(p.price) && (S.tool_levels[p.id] || 0) >= need.min_level).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
     if (!alts.length) return;
     const alt = alts[0], saving = haveCost - alt.price;
-    if (saving > 0) moves.push({ id: 'tool:' + cat, kind: 'fixed', title: 'Move ' + cat.toLowerCase() + ' from ' + have.map(a => P[a.price_id].item).join(' + ') + ' to ' + alt.item, saving, taskCost: haveCost, effortDays: cfg.effortDays.tool, oneTime: cfg.effortDays.tool * dayCost, paybackDays: saving > 0 ? cfg.effortDays.tool * dayCost / saving * 30 : Infinity, notes: 'Your setup says you need ' + need.note + '. Check you do not use features of the bigger plan.', confidence: 'medium' });
+    if (saving > 0) moves.push({ id: 'tool:' + cat, ...(cfg.presentation ? {affected:have.map(a=>a.id),newPriceId:alt.id,newMonthly:alt.price} : {}), kind: 'fixed', title: 'Move ' + cat.toLowerCase() + ' from ' + have.map(a => P[a.price_id].item).join(' + ') + ' to ' + alt.item, saving, taskCost: haveCost, effortDays: cfg.effortDays.tool, oneTime: cfg.effortDays.tool * dayCost, paybackDays: saving > 0 ? cfg.effortDays.tool * dayCost / saving * 30 : Infinity, notes: 'Your setup says you need ' + need.note + '. Check you do not use features of the bigger plan.', confidence: 'medium' });
   });
   const keptMoves = moves.filter(m => m.saving > 0 && m.paybackDays <= cfg.paybackMaxMonths * 30);
   keptMoves.sort((a, b) => (b.saving / Math.max(0.5, b.effortDays)) - (a.saving / Math.max(0.5, a.effortDays)) || a.id.localeCompare(b.id));
@@ -321,7 +322,9 @@ function analyze(inputs, userCfg) {
   const perTask = tasks.map(t => {
     const x = taskAfter.find(y => y.id === t.id);
     const b = x.before.variable + x.before.fixed, a = x.after.variable + x.after.fixed;
-    return { ...(cfg.presentation ? {currentModel:t.curModel, fullBefore:b, fullAfter:a, volume:t.req, inputPerRequest:t.inTok, outputPerRequest:t.outTok} : {}), id: t.id, name: t.name, outcome: t.outcome, unit: t.outcome_unit, outcomes: t.outcomes, costBefore: x.before.variable, costAfter: x.after.variable, perOutcomeBefore: b / t.outcomes, perOutcomeAfter: a / t.outcomes, qualityBefore: x.before.quality, qualityAfter: x.after.quality, floor: results[t.id].floor, plan: x.plan, paretoSize: results[t.id].paretoSize, candidates: results[t.id].candidates };
+    const partsBefore=[],partsAfter=[];
+    if(cfg.presentation){evalPlan(t,curPlans[t.id],curPlans[t.id],ctx,partsBefore);evalPlan(t,x.plan,curPlans[t.id],ctx,partsAfter);}
+    return { ...(cfg.presentation ? {partsBefore,partsAfter,cacheAfter:x.after.fixed,currentModel:t.curModel, fullBefore:b, fullAfter:a, volume:t.req, inputPerRequest:t.inTok, outputPerRequest:t.outTok} : {}), id: t.id, name: t.name, outcome: t.outcome, unit: t.outcome_unit, outcomes: t.outcomes, costBefore: x.before.variable, costAfter: x.after.variable, perOutcomeBefore: b / t.outcomes, perOutcomeAfter: a / t.outcomes, qualityBefore: x.before.quality, qualityAfter: x.after.quality, floor: results[t.id].floor, plan: x.plan, paretoSize: results[t.id].paretoSize, candidates: results[t.id].candidates };
   });
 
   // contract notes (advice only, nothing is removed)
@@ -331,7 +334,7 @@ function analyze(inputs, userCfg) {
   });
 
   return {
-    ...(cfg.presentation ? { assets:S.assets.map(a=>({...a,monthly:assetCostNow(a)})), dayRate:dayCost,
+    ...(cfg.presentation ? { assets:S.assets.map(a=>({...a,monthly:assetCostNow(a),sharePct:totalSpend?assetCostNow(a)/totalSpend*100:null})), people:S.people.map(p=>({...p,monthly:P[p.price_id].price*p.qty})), dayRate:dayCost,
       billedMonths:inputs.bills.reduce((acc,b)=>{acc[b.month]=(acc[b.month]||0)+Number(b.amount_inr);return acc;},{}),
       gapPct:billedTotal?(totalSpend-billedTotal)/billedTotal*100:null,
       moveShares:Object.fromEntries(keptMoves.map(m=>[m.id,{item:m.saving/m.taskCost*100,total:m.saving/totalSpend*100}])) } : {}),

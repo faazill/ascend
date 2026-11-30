@@ -96,3 +96,8 @@ details p{margin:8px 0}
 #settings label{margin-top:12px}#settings .btn{margin:16px 8px 0 0}
 .features a,.features a:nth-child(3n+1){padding-block:20px}
 @media(max-width:700px){.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.public-nav{flex-wrap:wrap;min-height:62px;gap:8px}.public-nav nav{display:none}.public-nav.open nav{display:flex}.public-menu{order:2}.public-nav .account{order:1}.company-label{display:none}aside.open .company-label{display:block;width:100%}.file-line{flex-wrap:wrap}.file-line input{max-width:100%}.onboard .file-line{display:block}.metric select{width:100%}.metric-value{overflow-wrap:anywhere}.filters input{min-width:0}}
+.service-frame{position:absolute;border:1px solid var(--line);pointer-events:none;background:#fff2}
+.frame-title{pointer-events:auto;background:white;border:0;color:inherit;font-weight:500;cursor:move;padding:6px}
+.service-frame>span{font-size:13px;background:white}.workspace.no-selection{grid-template-columns:minmax(0,1fr)}
+.block{height:132px}.block .tag{width:fit-content;padding:0 4px;font-size:10px}.port{top:50px}
+#frames{position:absolute;inset:0}#moves .scroll{margin-bottom:20px}
