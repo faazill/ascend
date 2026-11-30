@@ -53,8 +53,15 @@ function chart(series,after,budget){
  for(let i=0;i<bins;i++){const x=i*600/bins;bar(x,190-a[i]/peak*175,600/bins-1,a[i]/peak*175,'#bbc5d4');bar(x+3,190-b[i]/peak*175,600/bins-7,b[i]/peak*175,'#2863e9');}
  const x=Math.min(598,Math.max(2,(budget-low)/span*600));budgetLine={x1:x,x2:x,y1:4,y2:193};caption=lakh(low)+' to '+lakh(high)+(after.length?' · Grey: current plan · Blue: after the moves':' · Current plan');
  }else{
- const rows=Object.entries(series).sort(),max=Math.max(...rows.map(r=>r[1]),budget,1);
- rows.forEach(([m,v],i)=>{const w=600/rows.length;bar(i*w+5,180-160*v/max,w-10,160*v/max,'#2863e9');const t=make('text',{x:(i+.5)*w,y:203,'text-anchor':'middle','font-size':14});t.textContent=m;svg.append(t);});
+ const rows=Object.entries(series).sort(),max=Math.max(...rows.map(r=>r[1]),budget,1),w=600/rows.length;
+ const pts=rows.map(([m,v],i)=>[(i+.5)*w,180-160*v/max]);
+ const smooth=p=>{let d='M'+p[0].join(' ');for(let i=1;i<p.length;i++){const mid=[(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2];d+=' Q'+p[i-1].join(' ')+' '+mid.join(' ');}return d+' L'+p.at(-1).join(' ');};
+ if(pts.length>1){
+  const area=make('path',{d:smooth(pts)+' L'+pts.at(-1)[0]+' 180 L'+pts[0][0]+' 180 Z',fill:'#2863e9',opacity:.07,stroke:'none'});svg.append(area);
+  svg.append(make('path',{d:smooth(pts),fill:'none',stroke:'#2863e9','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  for(const [x,y] of pts)svg.append(make('circle',{cx:x,cy:y,r:3.5,fill:'white',stroke:'#2863e9','stroke-width':2}));
+ }else if(pts.length===1)svg.append(make('circle',{cx:pts[0][0],cy:pts[0][1],r:4,fill:'#2863e9'}));
+ rows.forEach(([m],i)=>{const t=make('text',{x:(i+.5)*w,y:202,'text-anchor':'middle','font-size':11,fill:'#696969'});t.textContent=m;svg.append(t);});
  const y=180-budget/max*160;budgetLine={x1:0,x2:600,y1:y,y2:y};caption='Monthly billed spend';
  }
  svg.append(make('line',{...budgetLine,stroke:'#151515','stroke-dasharray':'5 4','stroke-width':2}));fig.append(element('figcaption',caption+' · Budget line '+lakh(budget)));return fig;
