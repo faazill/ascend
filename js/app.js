@@ -1,5 +1,23 @@
 'use strict';
 const screenName=document.body.dataset.screen;
+const navKey='ascend_nav_collapsed_v1';
+function applyNavState(collapsed){
+ document.body.classList.toggle('nav-collapsed',collapsed);
+ const t=document.querySelector('.rail-toggle');
+ if(t){t.setAttribute('aria-expanded',String(!collapsed));const label=collapsed?'Expand sidebar':'Collapse sidebar';t.title=label;t.setAttribute('aria-label',label);}
+ document.querySelectorAll('aside nav a').forEach(a=>{if(collapsed)a.title=a.textContent.trim();else a.removeAttribute('title');});
+}
+function navToggle(){
+ const asideEl=document.querySelector('aside');
+ if(!asideEl)return;
+ if(Store.get(navKey))document.body.classList.add('nav-collapsed');
+ if(asideEl.querySelector('.rail-toggle'))return;
+ const t=element('button',null,'rail-toggle');t.type='button';
+ t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
+ t.onclick=()=>{const collapsed=!document.body.classList.contains('nav-collapsed');Store.set(navKey,collapsed);applyNavState(collapsed);};
+ asideEl.append(t);applyNavState(document.body.classList.contains('nav-collapsed'));
+}
+navToggle();
 function showError(e){let box=byId('analysis-error');if(!box){box=element('p');box.id='analysis-error';box.setAttribute('role','alert');document.querySelector('main').prepend(box);}box.textContent=e.message;}
 function sidebar(){
  const name=state.options?.workspace||companyLabel(state.result?.company);
