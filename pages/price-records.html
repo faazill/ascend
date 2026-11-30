@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="../css/styles.css">
 <script defer src="../js/data.js">
 </script>
+<script defer src="../js/optimizer.js"></script>
+<script defer src="../js/reports.js"></script>
 <script defer src="../js/app.js">
 </script>
+<link rel="stylesheet" href="../css/planner.css">
 </head>
 <body data-screen="price-records">
 <aside>
@@ -52,34 +55,33 @@
 </span>
 <br>Finance, <span data-value="workspace">
 </span>
-<small>Sample data</small>
 </div>
 </aside>
 <main class="app">
 <header class="app-head">
 <div>
 <h1>Price records</h1>
-<p>Prices per million tokens</p>
+<p>Unit prices in Indian rupees</p>
 </div>
 <div class="actions">
 <button id="add" class="btn">Add record</button>
 </div>
 </header>
-<div class="scroll">
+<div class="filters"><label>Layer<select id="filter-layer"><option value="">All layers</option></select></label><label>Search prices<input id="search-prices" type="search" placeholder="Item, vendor or category"></label></div><div class="scroll">
 <table id="records">
 </table>
 </div>
 <div class="sources">
-<span class="tag">Prices from public price pages</span> <span class="tag">Your spend data is never shared</span>
+<span class="tag">INR per listed unit</span> <span class="tag">Your spend data is never shared</span>
 </div>
 <dialog>
 <form id="record-form">
 <h3>Add record</h3>
 <label for="model">Model</label>
 <input id="model" required>
-<label for="in-price">In</label>
+<label for="in-price">Input price (₹ / 1M tokens)</label>
 <input id="in-price" type="number" min="0" step="any" required>
-<label for="out-price">Out</label>
+<label for="out-price">Output price (₹ / 1M tokens)</label>
 <input id="out-price" type="number" min="0" step="any">
 <label for="checked">Checked</label>
 <input id="checked" type="date" required>

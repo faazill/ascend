@@ -1,46 +1,35 @@
 # ASCEND
 
-A static AI cost advisor demo with 13 screens. Open `index.html` in a browser. On macOS, run the following from this folder.
+Open `index.html` directly or run `open index.html` on macOS. The site uses relative paths, HTML, CSS and vanilla JavaScript. Inter loads from Google Fonts when available.
 
-```sh
-open index.html
-```
+## Prices and plans
 
-The app uses plain HTML, CSS and JavaScript. Inter loads from Google Fonts when available. A system font provides an offline fallback.
+`data/prices.csv` contains the INR catalog. Keep the `PRICE_CSV` string in `js/data.js` in sync for direct-file use. Blank prices mean unknown. The circuit shows a priced subtotal and optimization pauses when a block lacks a price. Confidence labels reproduce the supplied catalog.
 
-## Sample data
+Edit monthly budget in Settings. Recommended plan, Overview and Risk view use the same browser-local circuit. Direct-file navigation also carries the circuit in the same tab. Login and onboarding are local navigation flows. Ask the analyst retains its original fixed conversation.
 
-Edit `js/data.js` to change the workspace defaults, dates, layer costs, prices, plan savings and histogram counts. Overview totals, annual savings, the budget variance, growth estimates and chart heights are calculated from these values.
+## Circuit controls
 
-Settings saves the workspace name, monthly budget and alert text in localStorage. Local price records and the applied-plan flag use the same workspace key. With direct-file navigation, the app also carries settings between pages in the same tab because browsers handle file storage differently. A local HTTP origin gives consistent persistence across pages and tabs.
+Drag blocks or select several with **Select area**. Shift-click toggles individual selection. Drag from an output port to a compatible input port. Drag the background to pan. Wheel or pinch to zoom. Use **Fit** to see the whole circuit and **Auto-arrange** to restore lane placement. Select a block to edit quantities, hours or token volume. **Undo** also reverses optimization and reset.
 
-## Demo behavior
+Token blocks charge per million input and output tokens. Compute charges multiply device count by hours per device. Other services charge their listed unit times quantity. Forecast requests are set on the traffic block. Wire labels allocate downstream costs equally among incoming connections, so adding all wire labels would count shared paths more than once.
 
-Login, signup and reset forms navigate locally. Provider controls select sample sources. CSV selection displays the filename locally. No account is created, email sent or file transmitted. The analyst answers questions about the November increase, volume growth and potential savings. Export downloads the displayed sample figures as CSV.
+## Optimizer and risk
 
-Book a demo opens the sample Overview. Docs opens the product guide on Home. Contact opens Ask the analyst. Terms and Privacy open Data policy. The references contain no separate booking, contact or legal screens.
+`js/optimizer.js` defines pure calculations. Each model block is a task with its own forecast. Model choices are enumerated per task. Shared infrastructure, storage, services and staffing are billed once. Alternatives preserve the service role and billing unit. An open model requires inference serving, GPU capacity and engineering. The GPU memory floor of 48 GB assumes a quantized 70B model. Quality below 80 requires monitoring.
+
+Model scores come from catalog quality. For other priced blocks the displayed score is a confidence proxy. Plan quality is token-volume weighted. Effort is an ordinal maintenance proxy. Plans are Pareto-filtered on cost, quality, risk and effort. Among feasible plans within the budget, normalized slider weights rank quality, cost utility and the fraction of months within budget. Cost utility is budget divided by budget plus cost. Effort breaks ties.
+
+The worker uses the same 10,000 seeded lognormal volume multipliers for every plan. Sigma is 0.35 and the mean multiplier is one. Fixed commitments stay fixed. Risk is the observed share of monthly costs exceeding budget. Swap gain is the increase in weighted score from the best feasible single-block replacement. A globally optimal choice can have zero remaining gain.
 
 ## GitHub Pages
 
-Keep the folder together. For a site at the repository's base URL, place its contents at the repository root, checking for existing filenames first. To preserve an existing site, add this whole folder under `ascend/`; the demo then lives at the repository's Pages URL followed by `ascend/`.
-
-From the root of an existing checkout on `main`, with this folder added as `ascend/`, run:
+From this repository folder:
 
 ```sh
-git status --short --branch
-git add -- ascend/
-git diff --cached --stat
-git commit -m "Add ASCEND static AI cost advisor"
-git push -u origin main
+git add .
+git commit -m "Update ASCEND"
+git push
 ```
 
-On GitHub, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/(root)**, then **Save**. After deployment, open the published site and append `ascend/` if you used the subfolder layout.
-
-## Files
-
-- `index.html` is Home.
-- `pages/` contains pricing, login, signup, reset-password, onboarding, overview, recommended-plan, risk-view, ask-the-analyst, price-records, data-policy and settings as individual HTML documents.
-- `css/styles.css` defines desktop and mobile layouts.
-- `js/data.js` contains sample data. `js/app.js` renders data and handles interactions.
-- `assets/logo.svg` is the brand mark. Sidebar icons are inline SVG.
-- `.gitignore` excludes operating-system metadata.
+On GitHub open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, and save.

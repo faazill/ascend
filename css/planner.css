@@ -1,0 +1,78 @@
+/* Cost reports and plain-line diagram controls */
+.filters,.studio-tools,#weights {display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.filters {margin:0 0 24px}
+.filters label,#palette label,.inspector label,#weights label {display:block;font-size:13px;color:var(--muted)}
+.filters select,.filters input,.inspector input,#block-search {margin-top:5px;display:block;font:inherit;font-size:16px;background:#fff;color:inherit;border:1px solid var(--line);border-radius:10px;height:40px;padding:0 12px;max-width:100%}
+.filters select {min-width:190px}
+[data-screen=price-records] #records {min-width:930px}
+[data-screen=price-records] #records :is(th,td) {width:auto;text-align:left;white-space:normal;padding:12px 8px;font-size:13px}
+[data-screen=price-records] #records td:nth-child(4) {min-width:120px}
+[data-screen=price-records] #records .tag {white-space:nowrap}
+.studio {padding-inline:clamp(16px,3vw,48px)}
+.studio .app-head {margin-bottom:18px}
+.studio .metric {padding-block:12px}
+.studio .metric-value {margin:3px 0;font-size:25px}
+.studio-tools {align-items:center;margin:16px 0 0;gap:5px}
+.studio-tools button,#catalog-menu button {background:white;border:1px solid var(--line);color:inherit;border-radius:20px;padding:7px 11px;font-size:13px}
+.studio-tools button:hover,#catalog-menu button:hover,.studio-tools button[aria-pressed=true] {background:#edf2ff;border-color:#adc4f6}
+button:disabled {opacity:.42;cursor:default}
+#notice {font-size:12px;color:var(--muted);min-height:30px;padding:6px 0}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) 195px;border-block:1px solid var(--line)}
+#viewport {height:clamp(360px,51vh,600px);overflow:hidden;position:relative;touch-action:none;user-select:none;cursor:grab;background-color:#fdfefe;background-image:linear-gradient(#eaedf2 1px,transparent 1px),linear-gradient(90deg,#eaedf2 1px,transparent 1px);background-size:20px 20px}
+#viewport:active {cursor:grabbing}
+#world {position:absolute;top:0;left:0;transform-origin:0 0}
+#lanes span {position:absolute;top:10px;font-size:14px;font-weight:500;color:#52565b}
+#wires {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#wires g {fill:#8894a7}
+#wires .wire {fill:none;stroke:#97a4b8;stroke-linejoin:round}
+#wires .wire-hit {fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:crosshair}
+#wires text {font:11px Inter,Arial,sans-serif;fill:#444a54;stroke:white;stroke-width:4px;paint-order:stroke;pointer-events:all}
+#wires .moving-dot,#wires g.lit {fill:var(--blue)}
+#wires g.lit .wire,#preview-wire {stroke:var(--blue)}
+#blocks {position:absolute;inset:0;pointer-events:none}
+.block {width:184px;height:102px;position:absolute;pointer-events:auto;user-select:none;display:grid;align-content:center;gap:2px;padding:8px 11px;border:1px solid #bfc6ce;border-radius:6px;background:white;cursor:move;line-height:1.15}
+.block strong {font-size:14px;font-weight:500}
+.block small {font-size:11px;color:var(--muted)}
+.block span {font-size:13px}
+.block.selected,.block.lit {outline:2px solid var(--blue);outline-offset:0}
+.port {position:absolute;top:41px;width:20px;height:20px;border:0;background:none;padding:0;cursor:crosshair}
+.port::after {content:'';display:block;margin:auto;border:1px solid #77879f;border-radius:50%;width:7px;height:7px;background:white}
+.port.in {left:-10px}.port.out {right:-10px}
+#marquee {position:absolute;background:#2863e91a;border:1px solid var(--blue);pointer-events:none}
+.inspector {padding:16px;border-left:1px solid var(--line);min-width:0}
+.inspector h3,.tuning h3,#result h3 {font-size:16px}
+.inspector h4,#catalog-menu h4 {font-weight:500;margin:12px 0 6px}
+.inspector p,.inspector small,#result p {font-size:13px;color:var(--muted);margin:6px 0}
+.inspector label {margin:9px 0}
+.inspector input {width:100%}
+.tuning,#result:not(:empty) {padding:20px 0;border-bottom:1px solid var(--line)}
+#weights {margin-top:8px;gap:20px}
+#weights input {display:block;width:125px;height:20px;padding:0;accent-color:var(--blue)}
+#weights output {color:#111}
+#catalog-menu {max-height:46vh;overflow:auto;margin:12px 0}
+#catalog-menu button {display:block;border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;text-align:left;padding:10px 4px}
+#palette {max-height:90dvh}
+#result table {min-width:280px}
+.updated .block {animation:plan-change .55s ease-out;transition:left .4s,top .4s}
+@keyframes plan-change {from {background:#dfebff;transform:translateY(-8px)}to {background:white;transform:translateY(0)}}
+#layers .line {grid-template-columns:minmax(82px,1fr) minmax(45px,35%) minmax(78px,auto)}
+@media(prefers-reduced-motion:reduce){.updated .block{animation:none;transition:none}#wires .moving-dot{display:none}}
+@media(max-width:700px){
+  .filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .filters select,.filters input {width:100%;min-width:0}
+  [data-screen=price-records] #records,[data-screen=price-records] #records tbody {display:block;width:100%;min-width:0}
+  [data-screen=price-records] #records thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  [data-screen=price-records] #records tr {display:block;padding:12px 0;border-top:1px solid var(--line)}
+  [data-screen=price-records] #records td {display:grid;grid-template-columns:90px minmax(0,1fr);border:0;padding:3px 0;text-align:left}
+  [data-screen=price-records] #records td::before {content:attr(data-label);color:var(--muted)}
+  [data-screen=price-records] #records td .tag {justify-self:start}
+  .studio {padding-bottom:100px}
+  .studio-tools {position:fixed;z-index:3;bottom:0;left:0;right:0;display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  .studio-tools button {flex:none;min-height:38px}
+  .workspace {grid-template-columns:minmax(0,1fr)}
+  .inspector {border-left:0;border-top:1px solid var(--line)}
+  #viewport {height:42vh;min-height:310px}
+  #weights {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #weights input {width:100%}
+  .studio #metrics .metric {padding-inline:6px}
+}

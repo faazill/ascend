@@ -8,8 +8,12 @@
 <link rel="stylesheet" href="../css/styles.css">
 <script defer src="../js/data.js">
 </script>
+<script defer src="../js/optimizer.js"></script>
+<script defer src="../js/reports.js"></script>
+<script defer src="../js/playground.js"></script>
 <script defer src="../js/app.js">
 </script>
+<link rel="stylesheet" href="../css/planner.css">
 </head>
 <body data-screen="recommended-plan">
 <aside>
@@ -52,28 +56,19 @@
 </span>
 <br>Finance, <span data-value="workspace">
 </span>
-<small>Sample data</small>
 </div>
 </aside>
-<main class="app">
-<header class="app-head">
-<div>
-<h1>Recommended plan</h1>
-<p>Cheapest mix that keeps answer quality</p>
-</div>
-<div class="actions">
-<button class="btn black" id="apply">Apply plan</button>
-</div>
-</header>
-<div id="metrics">
-</div>
-<section class="below">
-<h3>Changes</h3>
-<div class="scroll">
-<table id="records">
-</table>
-</div>
-</section>
-</main>
-</body>
-</html>
+<main class="app studio">
+<header class="app-head"><div><h1>Recommended plan</h1><p>Support chatbot infrastructure</p></div><button id="run" class="btn primary">Run optimizer</button></header>
+<div id="metrics"></div>
+<div class="studio-tools" aria-label="Diagram controls">
+<button id="add-block">Add block</button><button id="remove-block">Remove block</button><button id="arrange">Auto-arrange</button>
+<button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset</button>
+<button id="select-mode" aria-pressed="false">Select area</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button></div>
+<div id="notice" role="status"></div>
+<div class="workspace"><div id="viewport" tabindex="0" aria-label="Infrastructure circuit"><div id="world"><div id="lanes"></div><svg id="wires" aria-label="Monthly cost flows"></svg><div id="blocks"></div><div id="marquee" hidden></div></div></div>
+<section class="inspector"><h3>Block settings</h3><div id="inspector"></div></section></div>
+<section class="tuning"><h3>Optimization weights</h3><div id="weights"></div></section>
+<section id="result" aria-live="polite"></section>
+<dialog id="palette"><h3>Add block</h3><label>Search blocks<input type="search" id="block-search"></label><div id="catalog-menu"></div><button class="btn" id="close-palette">Close</button></dialog>
+</main></body></html>

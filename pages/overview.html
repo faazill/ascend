@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="../css/styles.css">
 <script defer src="../js/data.js">
 </script>
+<script defer src="../js/optimizer.js"></script>
+<script defer src="../js/reports.js"></script>
 <script defer src="../js/app.js">
 </script>
+<link rel="stylesheet" href="../css/planner.css">
 </head>
 <body data-screen="overview">
 <aside>
@@ -52,7 +55,6 @@
 </span>
 <br>Finance, <span data-value="workspace">
 </span>
-<small>Sample data</small>
 </div>
 </aside>
 <main class="app">
@@ -65,7 +67,7 @@
 </p>
 </div>
 <div class="actions">
-<button class="btn" id="export">Export</button> <a class="btn black" href="../pages/recommended-plan.html">Apply plan</a>
+<button class="btn" id="export">Export</button> <a class="btn black" href="../pages/recommended-plan.html">Edit plan</a>
 </div>
 </header>
 <div id="metrics">
@@ -82,8 +84,7 @@
 </section>
 <section>
 <h3>Changes</h3>
-<p>Since <span data-value="previous">
-</span>
+<p>Since <span data-value="previous"></span>
 </p>
 <div id="changes">
 </div>

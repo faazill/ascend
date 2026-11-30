@@ -1,11 +1,11 @@
 'use strict';
 (() => {
-  const data = SAMPLE;
+  const data = WORKSPACE_DEFAULTS;
   const screen = document.body.dataset.screen;
   const find = id => document.getElementById(id);
-  const num = n => n.toLocaleString('en-US');
+  const num = n => n.toLocaleString('en-IN',{maximumFractionDigits:2});
   const money = n => '₹' + num(n);
-  const lakh = (n, digits = 2) => '₹' + Number((n / 100000).toFixed(digits)) + ' lakh';
+  const lakh = (n, digits = 2) => (n >= 1e7 ? '₹' + num(Number((n / 1e7).toFixed(digits))) + ' crore' : n >= 1e5 ? '₹' + num(Number((n / 1e5).toFixed(digits))) + ' lakh' : money(n));
   const sum = list => list.reduce((a,b) => a + b, 0);
   const spend = sum(data.layers.map(row => row[1]));
   const savings = sum(data.plan.map(row => row[3]));
@@ -13,12 +13,11 @@
   const annual = lakh(savings * data.annualMonths);
   const increase = Math.round((spend / data.priorSpend - 1) * 100);
   const replayCount = sum(data.risk.counts);
-  const worst = lakh(recommended * (1 + data.risk.over / 100), 1);
   const sitePath = new URL('../', document.querySelector('script[src$="app.js"]').src).pathname;
   const key = 'ascend:' + sitePath;
   const localFile = location.protocol === 'file:';
   // Some browsers isolate file storage per HTML document. Keep same-tab
-  // navigation working in that case. Only demo settings travel between pages.
+  // navigation working across those pages.
   function readState() {
     try {
       if (localFile && window.name.startsWith(key + '|')) {
@@ -29,12 +28,18 @@
   }
   let state = readState();
   function save(patch) {
-    state = {...state, ...patch};
+    state = {...readState(), ...patch};
     const json = JSON.stringify(state);
     if (localFile) window.name = key + '|' + json;
     try { localStorage.setItem(key,json); } catch { /* Storage may be disabled. */ }
   }
   if (localFile) save({});
+  if (typeof startReports === 'function') {
+    window.addEventListener('pageshow', e => {if(e.persisted)location.reload();});
+    if(screen!=='recommended-plan')window.addEventListener('storage', e => {
+      if(e.key===key && e.oldValue!==e.newValue)location.reload();
+    });
+  }
   const budget = state.budget ?? data.budget;
   const workspace = state.workspace ?? data.workspace;
   const values = {...data, budget: money(budget), workspace, period: data.month + ' ' + data.year,
@@ -69,91 +74,22 @@
   const riskMetric = ['Bad-month risk',riskText,'months run over plan','amber'];
   const savingsMetric = ['Potential savings',annual,'per year','green'];
   const ticketMetric = ['Cost per ticket',money(data.ticketCost),data.history + '-month trend'];
-  const delta = spend - budget;
-  const budgetMetric = ['Monthly budget',money(budget),delta ? money(Math.abs(delta)) + (delta > 0 ? ' over' : ' under') : 'On budget', delta > 0 ? 'amber' : ''];
   const metrics = {
     home:[spendMetric,ticketMetric,savingsMetric,riskMetric],
-    overview:[spendMetric,budgetMetric,ticketMetric,savingsMetric,riskMetric],
-    'recommended-plan':[['Now',lakh(spend),'per month'],['Recommended',lakh(recommended),'per month','green'],
-      ['Saving',annual,'per year','green'],['Quality change','None','tested on ' + num(data.tested) + ' tickets','blue']],
-    'risk-view':[riskMetric,['Plan',lakh(recommended),'per month'],[data.risk.over + '% over plan',worst,'worst typical month','red'],
-      ['Safety cushion',lakh(data.risk.cushion),'covers ' + (data.risk.oneIn - 1) + ' in ' + data.risk.oneIn + ' months','blue']]
   };
-  if (find('metrics')) {
-    for (const [label,value,note,tone] of metrics[screen]) {
+  if (screen === 'home') {
+    for (const [label,value,note,tone] of metrics.home) {
       const metric = node('div',undefined,'metric');
       metric.append(node('div',label,'metric-label'),node('div',value,'metric-value'),tag(note,tone));
       find('metrics').append(metric);
     }
   }
-  if (screen === 'overview') {
-    for (const [label,amount] of data.layers) {
-      const bar = node('span',undefined,'track');
-      const fill = node('i');
-      fill.style.width = amount / spend * 100 + '%';
-      bar.append(fill);
-      const line = row(label,bar);
-      line.append(node('span','₹' + (amount / 100000).toFixed(1) + ' lakh'));
-      find('layers').append(line);
-    }
-    for (const [label,change] of data.changes) {
-      const percent = label === 'Ticket volume';
-      const value = percent ? change + '%' : money(Math.abs(change));
-      find('changes').append(row(label,tag((change < 0 ? '▼ ' : '▲ ') + value, percent ? '' : change < 0 ? 'green' : 'red')));
-    }
-  }
-  function table(headers,rows) {
-    const el = find('records');
-    el.replaceChildren();
-    const tr = el.createTHead().insertRow();
-    headers.forEach(label => { const th = node('th',label); th.scope = 'col'; tr.append(th); });
-    const body = el.createTBody();
-    for (const values of rows) {
-      const line = body.insertRow();
-      values.forEach(value => line.insertCell().textContent = value);
-    }
-  }
-  if (screen === 'recommended-plan') {
-    table(['Layer','Now','Recommended','Saving / month'],data.plan.map(([label,now,plan,amount]) => [label,now,plan,amount ? money(amount) : '–']));
-    const apply = find('apply');
-    if (state.applied) apply.textContent = 'Applied';
-    apply.onclick = () => { save({applied:true}); apply.textContent = 'Applied'; };
-  }
-  if (screen === 'risk-view') {
-    const peak = Math.max(...data.risk.counts);
-    data.risk.counts.forEach((count,index) => {
-      const bar = node('i',undefined,data.risk.colors[index]);
-      bar.title = num(count) + ' months';
-      bar.style.height = count / peak * 100 + '%';
-      find('histogram').append(bar);
+  if (typeof startReports === 'function') {
+    startReports({screen,state,budget,save,money,lakh,num,tag,node,row,find}).catch(error => {
+      const message = node('p',error.message);
+      message.setAttribute('role','alert');
+      document.querySelector('main').prepend(message);
     });
-    find('histogram').setAttribute('role','img');
-    find('histogram').setAttribute('aria-label','Replayed months by spend, low to high: ' + data.risk.counts.join(', '));
-    [lakh(data.risk.minimum),lakh(recommended) + ' plan',worst].forEach(label => find('axis').append(node('span',label)));
-  }
-  if (find('export')) find('export').onclick = () => {
-    const rows = screen === 'overview'
-      ? [['Metric','Value'],...metrics.overview.map(m => m.slice(0,2)),[],['Layer','Cost'],...data.layers]
-      : [['Metric','Value'],...metrics['risk-view'].map(m => m.slice(0,2)),[],['Spend bin','Months'],...data.risk.counts.map((n,i) => [i+1,n])];
-    const csv = rows.map(r => r.map(x => '"' + String(x).replaceAll('"','""') + '"').join(',')).join('\r\n');
-    const href = URL.createObjectURL(new Blob(['\uFEFF' + csv],{type:'text/csv;charset=utf-8'}));
-    const a = node('a'); a.href = href; a.download = 'ascend-' + screen + '.csv'; a.click();
-    setTimeout(() => URL.revokeObjectURL(href),1000);
-  };
-
-  if (screen === 'price-records') {
-    const dollar = n => n == null ? '–' : '$' + (n > 0 && n < 1 ? n.toFixed(2) : n);
-    const render = () => table(['Model','In','Out','Checked'],[...data.prices,...(state.records || [])].map(([m,i,o,date]) => [m,dollar(i),dollar(o),date]));
-    render();
-    const dialog = document.querySelector('dialog');
-    find('add').onclick = () => dialog.showModal();
-    find('cancel').onclick = () => dialog.close();
-    find('record-form').onsubmit = event => {
-      event.preventDefault();
-      const date = new Date(find('checked').value + 'T12:00:00');
-      const record = [find('model').value.trim(),Number(find('in-price').value),find('out-price').value === '' ? null : Number(find('out-price').value),date.toLocaleDateString('en-US',{month:'short',day:'numeric'})];
-      save({records:[...(state.records || []),record]}); render(); dialog.close(); event.target.reset();
-    };
   }
   if (find('budget')) {
     const input = find('budget');
@@ -182,8 +118,8 @@
         find('status').textContent = 'Saved';
       };
       find('delete').onclick = () => {
-        if (!confirm('Delete this local workspace and restore the sample data?')) return;
-        state = {}; save({}); location.reload();
+        if (!confirm('Delete this local workspace and restore the defaults?')) return;
+        if (localFile) window.name = ""; try { localStorage.removeItem(key); } catch {} state = {}; location.reload();
       };
     } else {
       for (let i = 0; i < data.onboardingSteps; i++) find('steps').append(node('i',undefined,i < data.onboardingStep ? 'done' : ''));
@@ -226,7 +162,7 @@
     find('chat-form').onsubmit = event => {
       event.preventDefault(); const input = find('question'); const q = input.value.trim();
       if (!q) return;
-      const item = questions.find(item => item.match.test(q)) || {title:'The sample data covers the spend increase, volume growth and savings on the recommended plan.'};
+      const item = questions.find(item => item.match.test(q)) || {title:'The available data covers the spend increase, volume growth and savings on the recommended plan.'};
       exchange(q,item,true); input.value = ''; input.focus();
     };
   }
