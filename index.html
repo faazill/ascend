@@ -2,93 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home | ASCEND</title>
-<link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./css/styles.css">
-<script defer src="./js/data-fallback.js"></script>
-<script defer src="./js/data.js"></script>
-<script defer src="./js/validate.js"></script>
-<script defer src="./js/format.js"></script>
-<script defer src="./js/state.js"></script>
-<script defer src="./js/import.js"></script>
-<script defer src="./js/workspace-ui.js"></script>
-<script defer src="./js/reports.js"></script>
-<script defer src="./js/app.js"></script>
-<link rel="stylesheet" href="./css/planner.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>ASCEND | AI spend planning</title>
+<link rel="icon" href="./assets/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="./css/landing.css">
+<script defer src="./js/script.js"></script>
 </head>
-<body data-screen="home">
-<header class="public-nav">
-<a class="brand" href="./index.html">
-<img src="./assets/logo.svg" alt=""> ASCEND</a>
-<button class="menu public-menu" aria-label="Navigation" aria-expanded="false">☰</button><nav>
-<a class="" href="./index.html#product">Product</a>
-<a class="" href="./pages/pricing.html">Pricing</a>
-<a class="" href="./pages/data-policy.html">Data policy</a>
-<a class="" href="./index.html#product">Docs</a>
-</nav>
-<div class="account">
-<a class="" href="./pages/login.html">Log in</a>
-<a class="btn black" href="./pages/signup.html">Get started</a>
-</div>
-</header>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="mast"><div class="wrap navrow">
+<a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="">ASCEND</a>
+<button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+<nav id="navigation" aria-label="Main navigation"><a href="#product">Product</a><a href="#how">How it works</a><a href="#savings">Savings</a><a href="./pages/pricing.html">Pricing/Beta</a><a class="button primary" href="#beta">Request free beta</a></nav>
+</div></header>
 <main>
-<section class="hero">
-<span class="tag blue">AI spend and budget risk</span>
-<h1>Know what your AI really costs.</h1>
-<p>ASCEND reads your AI spend, finds the cheapest safe plan, and shows how bad a bad month can get.</p>
-<div>
-<a class="btn primary" href="./pages/signup.html">Get started</a>
-<a class="btn" href="./pages/overview.html">Explore overview</a>
-</div>
+<section class="hero wrap">
+<div class="hero-copy"><h1>Know exactly where your AI money goes. <span>Then spend less.</span></h1>
+<p>ASCEND plans your AI spend across models, infra, tooling and people, and shows the savings.</p>
+<div class="actions"><a href="#beta" class="button primary">Request free beta <b aria-hidden="true">↗</b></a><a href="#product" class="button">See it in action <b aria-hidden="true">↓</b></a></div></div>
+<div class="hero-art"><div class="shape-plane" aria-hidden="true"><div class="blob"></div></div>
+<a class="bill float" href="./pages/overview.html" aria-label="Monthly bills, open Overview">
+<div class="windowbar"><span class="mini-brand"><img src="./assets/logo.svg" alt=""> ASCEND</span><span>Overview</span></div>
+<div class="bill-body"><div class="eyeline">Monthly bills</div><div class="bill-head"><strong>₹12,40,000</strong><small>Typical plan</small></div>
+<svg class="graph" viewBox="0 0 440 166" role="img" aria-label="Illustrative monthly bills rise from June to November">
+<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#4F46E5" stop-opacity=".19"/><stop offset="1" stop-color="#4F46E5" stop-opacity=".015"/></linearGradient></defs>
+<path class="gridlines" d="M0 16h440M0 60h440M0 104h440M0 148h440"/>
+<path fill="url(#wash)" d="M2 132C35 132 57 91 89 94S145 117 177 106S237 54 265 64S328 91 353 73S407 29 438 22V150H2Z"/>
+<path class="trend" pathLength="1" d="M2 132C35 132 57 91 89 94S145 117 177 106S237 54 265 64S328 91 353 73S407 29 438 22"/></svg>
+<div class="axis"><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span></div></div></a></div>
 </section>
-<section class="public-metrics">
-<div id="metrics">
-</div>
+<section class="trust"><div class="wrap trust-inner"><h2>Built for teams spending on AI</h2><div class="chips" data-group><span><i></i>Models</span><span><i></i>Infra and data</span><span><i></i>Tooling</span><span><i></i>People and other</span></div></div></section>
+<section id="product" class="showcase wrap"><div class="steps">
+<article class="step"><small class="sequence">01 / 03</small><h2>Your current setup.</h2><p>See which services use each model and tool.<br>Trace monthly costs back to the resources behind them.</p><a href="./pages/overview.html">Open Overview ↗</a></article>
+<article class="step"><small class="sequence">02 / 03</small><h2>Your recommended plan.</h2><p>Follow each service from its entry point to its resources.<br>See the proposed changes alongside your commitments.</p><a href="./pages/recommended-plan.html">View recommended plan ↗</a></article>
+<article class="step"><small class="sequence">03 / 03</small><h2>Your potential savings.</h2><p>Compare monthly spend with the proposed plan.<br>See how much each change contributes.</p><a href="#savings">See savings ↓</a></article></div>
+<div class="show-sticky"><div class="preview"><div class="windowbar"><span class="mini-brand"><img src="./assets/logo.svg" alt=""> ASCEND</span><span>Typical plan</span></div>
+<div class="slides">
+<div class="slide active"><h3>Current setup</h3><div class="resource"><i></i><span>Models</span><strong>₹7,20,000</strong></div><div class="resource"><i></i><span>Infra and data</span><strong>₹3,00,000</strong></div><div class="resource"><i></i><span>Tooling</span><strong>₹1,40,000</strong></div><div class="resource"><i></i><span>People and other</span><strong>₹80,000</strong></div></div>
+<div class="slide" aria-hidden="true"><h3>Recommended plan</h3><div class="network"><span>Support chatbot</span><div class="fork"><span>Model API</span><span>Owned GPU</span></div></div></div>
+<div class="slide" aria-hidden="true"><h3>Savings summary</h3><div class="resource"><span>Current spend</span><strong>₹12,40,000</strong></div><div class="resource"><span>Planned spend</span><strong>₹11,20,000</strong></div><div class="resource saving"><span>Monthly saving</span><strong>₹1,20,000</strong></div></div></div></div></div>
 </section>
-<section id="product">
-<h2>What it does</h2>
-<div class="features">
-<a class="" href="./pages/overview.html">
-<h3>Overview</h3>
-<p>Spend, budget and cost per ticket in one row.</p>
-</a>
-<a class="" href="./pages/recommended-plan.html">
-<h3>Recommended plan</h3>
-<p>The cheapest mix of models that keeps quality.</p>
-</a>
-<a class="" href="./pages/risk-view.html">
-<h3>Risk view</h3>
-<p>Forecasts the chance of going over budget.</p>
-</a>
-<a class="" href="./pages/ask-the-analyst.html">
-<h3>Ask the analyst</h3>
-<p>Plain questions, answers with numbers.</p>
-</a>
-<a class="" href="./pages/price-records.html">
-<h3>Price records</h3>
-<p>Every model price, with date and source.</p>
-</a>
-<a class="" href="./pages/data-policy.html">
-<h3>Data policy</h3>
-<p>Your data stays yours. Never used to train models.</p>
-</a>
-</div>
-</section>
-<section class="cta">
-<h2>Start with your spend history.</h2>
-<a class="btn primary" href="./pages/signup.html">Get started</a>
-</section>
+<section id="savings" class="numbers"><div class="wrap"><h2>Typical plan</h2><div class="stats" data-group><div><strong data-count="120000" data-money>₹1,20,000</strong><p>Saved per month</p></div><div><strong data-count="4">4</strong><p>Services mapped</p></div><div><strong data-count="1120000" data-money>₹11,20,000</strong><p>Planned monthly spend</p></div></div></div></section>
+<section id="how" class="wrap section"><h2>How it works</h2><div class="process" data-group>
+<article><b>1</b><h3>Upload your bills</h3><p>Import your CSV files. Convert FOCUS billing exports to the ASCEND billing template first.</p></article>
+<article><b>2</b><h3>See your current setup</h3><p>Map each service to the resources it uses and the costs on your bill.</p></article>
+<article><b>3</b><h3>Get a plan with savings</h3><p>Compare your current spend with a plan that respects existing commitments.</p></article></div></section>
+<section class="keep wrap"><h2>Build on what you have.</h2><div class="pair" data-group><article data-side="-1"><h3>What stays</h3><p>Locked resources, owned GPUs and existing contracts stay in your plan until you can change them.</p></article><article data-side="1"><h3>What improves</h3><p>Adjust flexible model usage, software seats and tooling to bring down the monthly bill.</p></article></div></section>
+<section id="beta" class="wrap beta"><div class="beta-inner"><h2>Get your first plan free.</h2><form><label for="email">Work email</label><div><input id="email" type="email" required autocomplete="email" placeholder="you@company.com"><button class="button primary">Request free beta</button></div></form><p id="toast" role="status"></p></div></section>
 </main>
-<footer>
-<span>© <span data-value="year">
-</span> ASCEND</span>
-<a class="" href="./index.html#product">Product</a>
-<a class="" href="./pages/pricing.html">Pricing</a>
-<a class="" href="./pages/data-policy.html">Data policy</a>
-<a class="" href="./pages/ask-the-analyst.html">Contact</a>
-<a class="" href="./pages/data-policy.html">Terms</a>
-<a class="" href="./pages/data-policy.html">Privacy</a>
-</footer>
-</body>
-</html>
+<footer class="wrap"><div><a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="">ASCEND</a></div><div><h3>Product</h3><a href="./pages/overview.html">Overview</a><a href="./pages/recommended-plan.html">Recommended plan</a><a href="./pages/risk-view.html">Risk view</a><a href="./pages/ask-the-analyst.html">Ask the analyst</a><a href="./pages/price-records.html">Price records</a></div><div><h3>Workspace</h3><a href="./pages/pricing.html">Pricing</a><a href="./pages/login.html">Log in</a><a href="./pages/signup.html">Sign up</a><a href="./pages/data-policy.html">Data policy</a></div></footer>
+</body></html>
