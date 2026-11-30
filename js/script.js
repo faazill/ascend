@@ -8,6 +8,7 @@ const menu = one('#menu');
 const nav = one('#navigation');
 const steps = all('.step');
 const slides = all('.slide');
+const previewControls = all('.view-switch button');
 const process = one('.process');
 const backdrop = one('.shape-plane');
 const amounts = all('[data-count]');
@@ -44,8 +45,50 @@ function moveToStep(index) {
       animate(slide, [{opacity:old ? 1 : 0},{opacity:current ? 1 : 0}], {duration:300,easing:'ease-out'});
     }
   });
+  previewControls.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
   activeStep = index;
 }
+previewControls.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    const rect = steps[index].getBoundingClientRect();
+    const target = innerHeight * (innerWidth <= 600 ? .72 : .5);
+    window.scrollTo({top:window.scrollY + rect.top + rect.height / 2 - target,behavior:'instant'});
+    moveToStep(index);
+  });
+});
+
+const monthControls = all('.axis button');
+const monthlyValues = monthControls.map(button => Number(button.dataset.amount));
+const lowBill = Math.min(...monthlyValues);
+const billRange = Math.max(...monthlyValues) - lowBill;
+const billPoints = monthlyValues.map((amount,index) => [
+  12 + index * 416 / (monthlyValues.length - 1),
+  118 - (amount - lowBill) / billRange * 88
+]);
+const billPath = billPoints.map(([x,y],i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ');
+one('.trend').setAttribute('d',billPath);
+one('#chart-fill').setAttribute('d',billPath + ' V146 H12 Z');
+function inspectMonth(index) {
+  const [x,y] = billPoints[index];
+  one('#bill-amount').textContent = '₹' + formatter.format(monthlyValues[index]);
+  one('#bill-month').textContent = monthControls[index].dataset.month;
+  const guide = one('#chart-guide'), point = one('#chart-point');
+  guide.setAttribute('x1',x);guide.setAttribute('x2',x);guide.setAttribute('y1',y);
+  point.setAttribute('cx',x);point.setAttribute('cy',y);
+  monthControls.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
+}
+monthControls.forEach((button,index) => {
+  button.addEventListener('click',() => inspectMonth(index));
+  button.addEventListener('keydown',event => {
+    const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (!direction) return;
+    event.preventDefault();
+    const next = (index + direction + monthControls.length) % monthControls.length;
+    monthControls[next].focus();
+    inspectMonth(next);
+  });
+});
+
 function updateScroll() {
   scrollFrame = 0;
   const y = Math.max(0, window.scrollY);
