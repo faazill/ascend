@@ -1,0 +1,37 @@
+month,line_id,vendor,layer,description,amount_inr
+2026-06,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,47142
+2026-06,M02,OpenAI,Models,GPT-6.2 Sol API usage,40787
+2026-06,I01,AWS,Infra,App server,12950
+2026-06,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-06,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-06,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-07,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,48871
+2026-07,M02,OpenAI,Models,GPT-6.2 Sol API usage,42450
+2026-07,I01,AWS,Infra,App server,12950
+2026-07,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-07,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-07,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-08,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,53254
+2026-08,M02,OpenAI,Models,GPT-6.2 Sol API usage,45024
+2026-08,I01,AWS,Infra,App server,12950
+2026-08,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-08,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-08,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-09,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,56950
+2026-09,M02,OpenAI,Models,GPT-6.2 Sol API usage,45354
+2026-09,I01,AWS,Infra,App server,12950
+2026-09,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-09,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-09,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-10,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,61580
+2026-10,M02,OpenAI,Models,GPT-6.2 Sol API usage,49754
+2026-10,I01,AWS,Infra,App server,12950
+2026-10,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-10,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-10,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-11,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,64563
+2026-11,M02,OpenAI,Models,GPT-6.2 Sol API usage,51827
+2026-11,I01,AWS,Infra,App server,12950
+2026-11,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-11,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-11,D01,AWS,Data and storage,S3 storage 2000 GB,4260

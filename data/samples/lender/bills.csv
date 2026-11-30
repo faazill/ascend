@@ -1,0 +1,103 @@
+month,line_id,vendor,layer,description,amount_inr
+2026-06,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,87449
+2026-06,M09,Google,Models,Gemini 3.5 Flash API usage,74592
+2026-06,M02,OpenAI,Models,GPT-6.2 Sol API usage,74601
+2026-06,I04,Cloud GPU,Infra,1x H100 80GB (reserved owned commitment),236520
+2026-06,I06,Cloud GPU,Infra,1x L4 24GB (reserved runs embeddings and reranking),54020
+2026-06,I01,AWS,Infra,App server,12950
+2026-06,I02,AWS,Infra,Managed Postgres,8788
+2026-06,I07,AWS,Infra,Load balancer and egress,5550
+2026-06,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-06,T05,Datadog,Tooling,Datadog Agent Observability,14800
+2026-06,T01,Pinecone,Tooling,Pinecone Standard,4625
+2026-06,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-06,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-06,D02,Pinecone,Data and storage,Pinecone storage 120 GB,3664
+2026-06,D03,Pinecone,Data and storage,Pinecone writes 5M units,1850
+2026-06,D04,Pinecone,Data and storage,Pinecone reads 14M units,14800
+2026-06,P03,Vendor,People and other,Copilot-style seats,138750
+2026-07,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,91013
+2026-07,M09,Google,Models,Gemini 3.5 Flash API usage,85450
+2026-07,M02,OpenAI,Models,GPT-6.2 Sol API usage,80687
+2026-07,I04,Cloud GPU,Infra,1x H100 80GB (reserved owned commitment),236520
+2026-07,I06,Cloud GPU,Infra,1x L4 24GB (reserved runs embeddings and reranking),54020
+2026-07,I01,AWS,Infra,App server,12950
+2026-07,I02,AWS,Infra,Managed Postgres,8788
+2026-07,I07,AWS,Infra,Load balancer and egress,5550
+2026-07,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-07,T05,Datadog,Tooling,Datadog Agent Observability,14800
+2026-07,T01,Pinecone,Tooling,Pinecone Standard,4625
+2026-07,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-07,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-07,D02,Pinecone,Data and storage,Pinecone storage 120 GB,3664
+2026-07,D03,Pinecone,Data and storage,Pinecone writes 5M units,1850
+2026-07,D04,Pinecone,Data and storage,Pinecone reads 14M units,16280
+2026-07,P03,Vendor,People and other,Copilot-style seats,144300
+2026-08,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,101900
+2026-08,M09,Google,Models,Gemini 3.5 Flash API usage,89744
+2026-08,M02,OpenAI,Models,GPT-6.2 Sol API usage,85524
+2026-08,I04,Cloud GPU,Infra,1x H100 80GB (reserved owned commitment),236520
+2026-08,I06,Cloud GPU,Infra,1x L4 24GB (reserved runs embeddings and reranking),54020
+2026-08,I01,AWS,Infra,App server,12950
+2026-08,I02,AWS,Infra,Managed Postgres,8788
+2026-08,I07,AWS,Infra,Load balancer and egress,5550
+2026-08,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-08,T05,Datadog,Tooling,Datadog Agent Observability,14800
+2026-08,T01,Pinecone,Tooling,Pinecone Standard,4625
+2026-08,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-08,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-08,D02,Pinecone,Data and storage,Pinecone storage 120 GB,3664
+2026-08,D03,Pinecone,Data and storage,Pinecone writes 5M units,1850
+2026-08,D04,Pinecone,Data and storage,Pinecone reads 14M units,16280
+2026-08,P03,Vendor,People and other,Copilot-style seats,149850
+2026-09,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,105940
+2026-09,M09,Google,Models,Gemini 3.5 Flash API usage,100065
+2026-09,M02,OpenAI,Models,GPT-6.2 Sol API usage,85349
+2026-09,I04,Cloud GPU,Infra,1x H100 80GB (reserved owned commitment),236520
+2026-09,I06,Cloud GPU,Infra,1x L4 24GB (reserved runs embeddings and reranking),54020
+2026-09,I01,AWS,Infra,App server,12950
+2026-09,I02,AWS,Infra,Managed Postgres,8788
+2026-09,I07,AWS,Infra,Load balancer and egress,5550
+2026-09,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-09,T05,Datadog,Tooling,Datadog Agent Observability,14800
+2026-09,T01,Pinecone,Tooling,Pinecone Standard,4625
+2026-09,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-09,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-09,D02,Pinecone,Data and storage,Pinecone storage 120 GB,3664
+2026-09,D03,Pinecone,Data and storage,Pinecone writes 5M units,1850
+2026-09,D04,Pinecone,Data and storage,Pinecone reads 14M units,17760
+2026-09,P03,Vendor,People and other,Copilot-style seats,155400
+2026-10,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,115394
+2026-10,M09,Google,Models,Gemini 3.5 Flash API usage,107068
+2026-10,M02,OpenAI,Models,GPT-6.2 Sol API usage,94652
+2026-10,I04,Cloud GPU,Infra,1x H100 80GB (reserved owned commitment),236520
+2026-10,I06,Cloud GPU,Infra,1x L4 24GB (reserved runs embeddings and reranking),54020
+2026-10,I01,AWS,Infra,App server,12950
+2026-10,I02,AWS,Infra,Managed Postgres,8788
+2026-10,I07,AWS,Infra,Load balancer and egress,5550
+2026-10,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-10,T05,Datadog,Tooling,Datadog Agent Observability,14800
+2026-10,T01,Pinecone,Tooling,Pinecone Standard,4625
+2026-10,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-10,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-10,D02,Pinecone,Data and storage,Pinecone storage 120 GB,3664
+2026-10,D03,Pinecone,Data and storage,Pinecone writes 5M units,1850
+2026-10,D04,Pinecone,Data and storage,Pinecone reads 14M units,19240
+2026-10,P03,Vendor,People and other,Copilot-style seats,160950
+2026-11,M07,Anthropic,Models,Claude Sonnet 5.5 API usage,117433
+2026-11,M09,Google,Models,Gemini 3.5 Flash API usage,113951
+2026-11,M02,OpenAI,Models,GPT-6.2 Sol API usage,94012
+2026-11,I04,Cloud GPU,Infra,1x H100 80GB (reserved owned commitment),236520
+2026-11,I06,Cloud GPU,Infra,1x L4 24GB (reserved runs embeddings and reranking),54020
+2026-11,I01,AWS,Infra,App server,12950
+2026-11,I02,AWS,Infra,Managed Postgres,8788
+2026-11,I07,AWS,Infra,Load balancer and egress,5550
+2026-11,T04,Langfuse,Tooling,Langfuse Pro,18408
+2026-11,T05,Datadog,Tooling,Datadog Agent Observability,14800
+2026-11,T01,Pinecone,Tooling,Pinecone Standard,4625
+2026-11,T06,Vercel,Tooling,Vercel Pro (3 seats),5550
+2026-11,D01,AWS,Data and storage,S3 storage 2000 GB,4260
+2026-11,D02,Pinecone,Data and storage,Pinecone storage 120 GB,3664
+2026-11,D03,Pinecone,Data and storage,Pinecone writes 5M units,1850
+2026-11,D04,Pinecone,Data and storage,Pinecone reads 14M units,20720
+2026-11,P03,Vendor,People and other,Copilot-style seats,166500

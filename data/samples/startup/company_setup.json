@@ -1,0 +1,89 @@
+{
+  "company": "Malabar Support Systems",
+  "profile": "Mid-size Indian lender and retail finance company, about 1,800 employees, AI used in customer support, document search and loan document processing.",
+  "budget_monthly_inr": 155000,
+  "team": {
+    "ml_engineers": 1,
+    "engineer_cost_price_id": "P01",
+    "working_days_per_month": 22
+  },
+  "tasks": [
+    {
+      "id": "support",
+      "name": "Customer support chatbot",
+      "realtime": true,
+      "easy_share": 0.6,
+      "repeat_rate": 0.18,
+      "trim_potential": 0.15,
+      "min_quality": 86,
+      "outcome": "tickets resolved",
+      "outcome_unit": "ticket resolved"
+    },
+    {
+      "id": "loandocs",
+      "name": "Document summarizer",
+      "realtime": false,
+      "easy_share": 0.4,
+      "repeat_rate": 0,
+      "trim_potential": 0.1,
+      "min_quality": 85,
+      "outcome": "summaries delivered",
+      "outcome_unit": "summary"
+    }
+  ],
+  "assets": [
+    {
+      "id": "app_server",
+      "name": "App server",
+      "layer": "Infra",
+      "price_id": "I01",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "obs_pro",
+      "name": "Langfuse Pro",
+      "layer": "Tooling",
+      "price_id": "T04",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "hosting",
+      "name": "Vercel Pro (3 seats)",
+      "layer": "Tooling",
+      "price_id": "T06",
+      "qty": 3,
+      "locked": false
+    },
+    {
+      "id": "s3",
+      "name": "S3 storage 2,000 GB",
+      "layer": "Data and storage",
+      "price_id": "D01",
+      "qty": 2000,
+      "locked": false
+    }
+  ],
+  "people": [
+    {
+      "name": "ML engineer",
+      "price_id": "P01",
+      "qty": 1,
+      "counted_in_ai_spend": false
+    }
+  ],
+  "tool_needs": {
+    "Observability": {
+      "min_level": 1,
+      "note": "traces and cost dashboards only"
+    }
+  },
+  "tool_levels": {
+    "T01": 2,
+    "T02": 1,
+    "T03": 1,
+    "T04": 2,
+    "T05": 2
+  }
+}

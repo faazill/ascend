@@ -1,0 +1,195 @@
+{
+  "company": "Deccan Compute Services",
+  "profile": "Mid-size Indian lender and retail finance company, about 1,800 employees, AI used in customer support, document search and loan document processing.",
+  "budget_monthly_inr": 2450000,
+  "team": {
+    "ml_engineers": 1,
+    "engineer_cost_price_id": "P01",
+    "working_days_per_month": 22
+  },
+  "tasks": [
+    {
+      "id": "support",
+      "name": "Customer support chatbot",
+      "realtime": true,
+      "easy_share": 0.6,
+      "repeat_rate": 0.18,
+      "trim_potential": 0.15,
+      "min_quality": 86,
+      "outcome": "tickets resolved",
+      "outcome_unit": "ticket resolved"
+    },
+    {
+      "id": "docsearch",
+      "name": "Policy and document search (RAG)",
+      "realtime": true,
+      "easy_share": 0.5,
+      "repeat_rate": 0.1,
+      "trim_potential": 0.25,
+      "min_quality": 80,
+      "outcome": "queries answered",
+      "outcome_unit": "query answered"
+    },
+    {
+      "id": "loandocs",
+      "name": "Loan document extraction",
+      "realtime": false,
+      "easy_share": 0.4,
+      "repeat_rate": 0,
+      "trim_potential": 0.1,
+      "min_quality": 85,
+      "outcome": "documents processed",
+      "outcome_unit": "document processed"
+    },
+    {
+      "id": "assistant",
+      "name": "Internal staff assistant",
+      "realtime": true,
+      "easy_share": 0.5,
+      "repeat_rate": 0.12,
+      "trim_potential": 0,
+      "min_quality": 75,
+      "outcome": "staff questions answered",
+      "outcome_unit": "staff question answered"
+    }
+  ],
+  "assets": [
+    {
+      "id": "gpu_h100",
+      "name": "1x H100 80GB (reserved, owned commitment)",
+      "layer": "Infra",
+      "price_id": "I04",
+      "qty": 4,
+      "hours": 730,
+      "locked": true,
+      "committed_until": "2027-02-28",
+      "hosts": [
+        "M10"
+      ],
+      "tokens_per_sec": 1500,
+      "max_util": 0.6
+    },
+    {
+      "id": "app_server",
+      "name": "App server",
+      "layer": "Infra",
+      "price_id": "I01",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "postgres",
+      "name": "Managed Postgres",
+      "layer": "Infra",
+      "price_id": "I02",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "network",
+      "name": "Load balancer and egress",
+      "layer": "Infra",
+      "price_id": "I07",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "obs_pro",
+      "name": "Langfuse Pro",
+      "layer": "Tooling",
+      "price_id": "T04",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "obs_dd",
+      "name": "Datadog Agent Observability",
+      "layer": "Tooling",
+      "price_id": "T05",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "vector",
+      "name": "Pinecone Standard",
+      "layer": "Tooling",
+      "price_id": "T01",
+      "qty": 1,
+      "locked": false
+    },
+    {
+      "id": "hosting",
+      "name": "Vercel Pro (3 seats)",
+      "layer": "Tooling",
+      "price_id": "T06",
+      "qty": 3,
+      "locked": false
+    },
+    {
+      "id": "s3",
+      "name": "S3 storage 2,000 GB",
+      "layer": "Data and storage",
+      "price_id": "D01",
+      "qty": 2000,
+      "locked": false
+    },
+    {
+      "id": "vstore",
+      "name": "Pinecone storage 120 GB",
+      "layer": "Data and storage",
+      "price_id": "D02",
+      "qty": 120,
+      "locked": false
+    },
+    {
+      "id": "vwrites",
+      "name": "Pinecone writes 5M units",
+      "layer": "Data and storage",
+      "price_id": "D03",
+      "qty": 5,
+      "locked": false
+    },
+    {
+      "id": "vreads",
+      "name": "Pinecone reads 14M units",
+      "layer": "Data and storage",
+      "price_id": "D04",
+      "qty": 14,
+      "locked": false
+    },
+    {
+      "id": "seats",
+      "name": "Copilot-style seats",
+      "layer": "People and other",
+      "price_id": "P03",
+      "qty": 60,
+      "locked": false,
+      "active_users_30d": 41
+    }
+  ],
+  "people": [
+    {
+      "name": "ML engineer",
+      "price_id": "P01",
+      "qty": 1,
+      "counted_in_ai_spend": false
+    }
+  ],
+  "tool_needs": {
+    "Observability": {
+      "min_level": 1,
+      "note": "traces and cost dashboards only"
+    },
+    "Vector database": {
+      "min_level": 1,
+      "note": "an index under 10 GB of vectors"
+    }
+  },
+  "tool_levels": {
+    "T01": 2,
+    "T02": 1,
+    "T03": 1,
+    "T04": 2,
+    "T05": 2
+  }
+}
