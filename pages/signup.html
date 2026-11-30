@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up | ASCEND</title>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/styles.css">
+<script defer src="../js/data.js">
+</script>
+<script defer src="../js/app.js">
+</script>
+</head>
+<body data-screen="signup">
+<main class="auth-wrap">
+<section class="auth">
+<a class="brand" href="../index.html">
+<img src="../assets/logo.svg" alt=""> ASCEND</a>
+<h1>Create your account</h1>
+<p>Free to start. No card needed.</p>
+<a class="btn google" href="../pages/onboarding.html">Continue with Google</a>
+<div class="or">or</div>
+<form action="../pages/onboarding.html" novalidate>
+<label for="name">Full name</label>
+<input id="name" data-input="user" autocomplete="off">
+<label for="email">Work email</label>
+<input id="email" type="email" autocomplete="off" placeholder="you@company.com">
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="off" data-password-hint>
+<button class="btn primary wide">Create account</button>
+</form>
+<div class="auth-foot">Have an account? <a class="" href="../pages/login.html">Log in</a>
+</div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk view | ASCEND</title>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/styles.css">
+<script defer src="../js/data.js">
+</script>
+<script defer src="../js/app.js">
+</script>
+</head>
+<body data-screen="risk-view">
+<aside>
+<a class="brand" href="../index.html">
+<img src="../assets/logo.svg" alt=""> ASCEND</a>
+<button type="button" class="menu" aria-controls="side-nav" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+<nav id="side-nav">
+<a href="../pages/overview.html">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<path d="M2 2h7v7H2z M13 2h7v7h-7z M2 13h7v7H2z M13 13h7v7h-7z"/>
+</svg>Overview</a>
+<a href="../pages/recommended-plan.html">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<path d="M1 19h20 M4 19V9 M10 19V3 M16 19v-8"/>
+</svg>Recommended plan</a>
+<a href="../pages/risk-view.html" aria-current="page">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<path d="m11 2 10 18H1z M11 8v5 M11 15v1"/>
+</svg>Risk view</a>
+<a href="../pages/ask-the-analyst.html">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<path d="M3 4h16v11H8l-5 4z"/>
+</svg>Ask the analyst</a>
+<a href="../pages/price-records.html">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<path d="M3 5h16M3 11h16M3 17h16"/>
+</svg>Price records</a>
+<a href="../pages/data-policy.html">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<path d="m11 2 8 3v6c0 5-4 8-8 9-5-1-8-5-8-9V5z"/>
+</svg>Data policy</a>
+<a href="../pages/settings.html">
+<svg viewBox="0 0 22 22" aria-hidden="true">
+<circle cx="11" cy="11" r="3"/>
+<path d="M11 1v3 M11 18v3 M1 11h3 M18 11h3"/>
+</svg>Settings</a>
+</nav>
+<div class="person">
+<span data-value="user">
+</span>
+<br>Finance, <span data-value="workspace">
+</span>
+<small>Sample data</small>
+</div>
+</aside>
+<main class="app">
+<header class="app-head">
+<div>
+<h1>Risk view</h1>
+<p>
+<span data-value="replays">
+</span> months replayed</p>
+</div>
+<div class="actions">
+<button class="btn" id="export">Export</button>
+</div>
+</header>
+<div id="metrics">
+</div>
+<section class="below">
+<h3>Months by spend</h3>
+<p>Number of replayed months at each level</p>
+<figure>
+<div id="histogram">
+</div>
+<figcaption id="axis">
+</figcaption>
+</figure>
+</section>
+</main>
+</body>
+</html>
