@@ -4,7 +4,12 @@ function startDiagram(){
  disposeDiagram?.();
  const listeners=new AbortController(),opts={signal:listeners.signal},find=byId,view=find('viewport'),world=find('world');
  let model=state.inputs,r=state.result,c=Object.fromEntries(model.prices.map(p=>[p.id,p]));
- const key='ascend_layout_v1:'+model.setup.company,initialLayout=()=>({pos:{},offset:{},edges:[],hidden:[],extra:[],names:{},optimized:false});
+ const key='ascend_layout_v1:'+model.setup.company,initialLayout=()=>{
+ // Only draw relationships explicitly present in workload or host records.
+ const edges=[],seen=new Set();
+ for(const u of model.usage){const id=u.task+'/'+u.model;if(seen.has(id))continue;seen.add(id);
+ edges.push([u.task+'/router',id]);for(const a of model.setup.assets)if(a.hosts?.includes(u.model))edges.push([id,'asset/'+a.id]);}
+ return {pos:{},offset:{},edges,hidden:[],extra:[],names:{},optimized:false};};
  let diagram=Store.get(key)||initialLayout(),plan={nodes:[],edges:[]},selected=new Set(),service=model.setup.tasks[0]?.id,scale=1,pan={x:0,y:0},mode=false;
  let history=[],future=[],gesture=null,diagramWidth=1700,diagramHeight=600,frames=[],editSerial=0;
  const pointers=new Map(),snap=x=>Math.round(x/20)*20,clone=structuredClone;
@@ -56,7 +61,7 @@ function startDiagram(){
  const serial=++editSerial;
  const issues=validate(next);if(issues.some(i=>i.level==='error')){message(issues.map(i=>i.text).join(' '));return false;}
  try{if(!await analyzeSet(next,state.options)||serial!==editSerial)return false;
- if(log)remember();model=next;r=state.result;cachedInputs=model;Store.set(storageKey,asRaw(model));diagram.optimized=false;persist();render();return true;
+ if(log)remember();model=next;r=state.result;cachedInputs=model;Store.set(storageKey,asRaw(model));diagram.optimized=false;persist();planScreen(r,false);render();return true;
  }catch(e){message(e.message);return false;}
  }
  async function restore(from,to){if(!from.length)return;const old=from.pop();to.push(snapshot());await applyData(old.model,false);diagram=old.diagram;persist();selected.clear();render();}
@@ -76,7 +81,7 @@ function startDiagram(){
  function nodes(){const group=find('blocks');group.replaceChildren();
  for(const n of plan.nodes){const el=element('div',null,'block');el.tabIndex=0;el.dataset.id=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';
  el.append(element('small',n.locked?'▣ LOCKED · '+n.asset.committed_until:'FLEXIBLE'),element('strong',n.name),element('span',n.cost!=null?lakh(n.cost)+' / month':'Cost unavailable'));
- if(n.excluded)el.append(tag('not counted in AI spend'));else if(n.cost!=null)el.append(element('small',percent(n.cost/r.spend.total*100)+' of spend'+(n.score!=null?' · Score '+number(n.score)+' (estimate)':'')));
+ if(n.score==null)el.append(element('small','Unscored'));if(n.excluded)el.append(tag('not counted in AI spend'));else if(n.cost!=null)el.append(element('small',percent(n.cost/r.spend.total*100)+' of spend'+(n.score!=null?' · Score '+number(n.score)+' (estimate)':'')));
  if(!plan.edges.some(e=>e.includes(n.id)))el.append(tag('not connected'));
  if(!n.locked&&n.price)el.append(element('small',n.move?'Swap saves '+lakh(n.move.saving)+' a month':n.groupMove?'See combined tool move':'No swap'));
  for(const dir of ['in','out']){const port=element('button',null,'port '+dir);port.dataset.port=dir;port.setAttribute('aria-label',dir+' port for '+n.name);el.append(port);}
@@ -85,7 +90,7 @@ function startDiagram(){
  function wires(){
  const host=find('wires');host.replaceChildren();let allocated=0;const labels=[];
  for(const [a,b] of plan.edges){const n=plan.nodes.find(n=>n.id===a),m=plan.nodes.find(n=>n.id===b);
- const value=m.excluded?0:m.cost??0;allocated+=value;
+ const attributed=plan.edges.find(e=>e[1]===b)?.[0]===a;const value=m.excluded||!attributed?0:m.cost??0;allocated+=value;
  const x=n.x+184,y=n.y+60,tx=m.x,ty=m.y+60,via=Math.min(n.y,m.y)-12;
  let labelY=via;const lx=(x+tx)/2;while(labels.some(l=>Math.abs(l.x-lx)<140&&Math.abs(l.y-labelY)<20)||frames.some(f=>labelY>=f.y&&labelY<f.y+34)||labelY<40){labelY+=22;}
  labels.push({x:lx,y:labelY});const path='M'+x+' '+y+'h12 V'+labelY+' H'+(tx-12)+' V'+ty+' H'+tx;
@@ -102,33 +107,60 @@ function startDiagram(){
  function inputs(){
  const host=find('inspector'),n=plan.nodes.find(n=>selected.has(n.id));host.replaceChildren();host.parentElement.hidden=!n;
  find('viewport').parentElement.classList.toggle('no-selection',!n);
- if(!n)return;service=n.g;host.append(element('h4',n.name),tag(n.locked?'LOCKED':'FLEXIBLE'));
+ if(!n)return;if(selected.size>1){host.append(element('p',number(selected.size)+' blocks selected'));return;}service=n.g;topBar();host.append(element('h4',n.name),tag(n.locked?'LOCKED':'FLEXIBLE'));
  if(n.asset?.committed_until)host.append(element('p','Committed until '+n.asset.committed_until));
  function field(name,value,fn,locked){const label=element('label',name),input=element('input');input.type='number';input.min=0;input.step='any';input.value=value;input.readOnly=!!locked;label.append(input);host.append(label);input.onchange=async()=>{if(input.value!==''&&input.reportValidity())await fn(+input.value);};}
+ if(diagram.extra.some(b=>b.id===n.id)&&n.role==='model'){
+ const chosen=model.setup.tasks.find(t=>t.id===n.g);
+ if(chosen){const fields={};for(const [k,v] of [['month','Usage month (YYYY-MM)'],['requests','Monthly requests'],['in_mtok','Input million tokens'],['out_mtok','Output million tokens']]){
+ const l=element('label',v),i=element('input');i.type=k==='month'?'month':'number';i.min=0;i.step='any';l.append(i);host.append(l);fields[k]=i;}
+ host.append(btn('Apply workload',async()=>{if(Object.values(fields).some(i=>!i.value||!i.reportValidity()))return message('Enter the complete workload.');const next=clone(model);
+ next.usage.push({task:n.g,model:n.price,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,i.value]))});
+ if(await applyData(next)){diagram.extra=diagram.extra.filter(b=>b.id!==n.id);persist();render();}}));}else host.append(element('p','Select a service when adding a model workload.'));
+ }
  if(n.asset){for(const k of ['qty','hours'].filter(k=>n.asset[k]!=null))field(k==='qty'?'Quantity':'Monthly hours',n.asset[k],v=>{const next=clone(model);next.setup.assets.find(a=>a.id===n.asset.id)[k]=v;return applyData(next);},n.locked);
  host.append(element('p','Unit price '+inr(+c[n.price]?.price_inr)));if(n.locked)host.append(element('p',r.contracts.find(v=>v.id===n.asset.id)?.note));}
  if(n.usage&&!diagram.optimized){
  const entries=model.usage.filter(u=>u.task===n.g&&u.model===n.price).sort((a,b)=>b.month.localeCompare(a.month)),latest=entries[0];
  if(latest)for(const k of ['requests','in_mtok','out_mtok'])field(latest.month+' '+({requests:'requests',in_mtok:'input million tokens',out_mtok:'output million tokens'})[k],latest[k],v=>{const next=clone(model);next.usage[model.usage.indexOf(latest)][k]=String(v);return applyData(next);});
  }
+ if(n.groupMove)host.append(element('p','Combined move: '+n.groupMove.title+' · '+inr(n.groupMove.saving)+' per month.'));
  if(n.task){const label=id=>c[id]?.item||id;host.append(element('p','Recommended: '+[n.task.plan.primary,n.task.plan.easy].filter(Boolean).map(label).join(' + ')));
  r.moves.filter(v=>v.task===n.g).forEach(v=>host.append(element('p',v.notes)));}
  }
  function valid(a,b){const n=plan.nodes.find(x=>x.id===a),m=plan.nodes.find(x=>x.id===b);
- if(!n||!m||a===b||n.g!==m.g&&n.g!=='shared'&&m.g!=='shared'||plan.edges.some(e=>e[1]===b))return false;
+ if(!n||!m||a===b||n.g!==m.g&&n.g!=='shared'&&m.g!=='shared'||plan.edges.some(e=>e[0]===a&&e[1]===b))return false;
  const types={traffic:['router'],router:['model','compute','data','tool'],model:['gpu','data','tool','people'],data:['tool','people'],compute:['tool','gpu','data'],tool:['people']};return !!types[n.role]?.includes(m.role);}
  async function remove(){if(!selected.size)return;if(plan.nodes.some(n=>selected.has(n.id)&&n.locked)){message('Locked items must stay in the plan.');return;}
- change(()=>{diagram.hidden.push(...selected);diagram.edges=diagram.edges.filter(e=>!selected.has(e[0])&&!selected.has(e[1]));selected.clear();});}
- function render(){build();layout();nodes();wires();inputs();find('undo').disabled=!history.length;find('redo').disabled=!future.length;
+ const chosen=plan.nodes.filter(n=>selected.has(n.id)),assets=new Set(chosen.filter(n=>n.asset).map(n=>n.asset.id));
+ const modelSlots=chosen.filter(n=>n.task&&n.price),next=clone(model);
+ next.setup.assets=next.setup.assets.filter(a=>!assets.has(a.id));
+ next.usage=next.usage.filter(u=>!modelSlots.some(n=>u.task===n.g&&u.model===n.price));
+ if(assets.size||modelSlots.length){if(!await applyData(next))return;}else remember();
+ diagram.hidden.push(...selected);diagram.extra=diagram.extra.filter(n=>!selected.has(n.id));diagram.edges=diagram.edges.filter(e=>!selected.has(e[0])&&!selected.has(e[1]));selected.clear();persist();render();}
+ function topBar(){
+ const bar=find('diagram-stats');bar.replaceChildren();const t=r.tasks.find(t=>t.id===service)||r.tasks[0],after=diagram.optimized;
+ const choose=element('select');choose.setAttribute('aria-label','Service for editing and outcome cost');
+ for(const f of frames)choose.add(new Option(f.name,f.id));
+ choose.value=service||t?.id||'shared';choose.onchange=()=>{service=choose.value;selected.clear();selector();inputs();topBar();};
+ bar.append(choose,tag(lakh(after?r.totals.after:r.spend.total)+' per month'));
+ if(t&&service!=='shared')bar.append(tag(inr(after?t.perOutcomeAfter:t.perOutcomeBefore)+' per '+t.unit));
+ }
+ function render(){build();layout();nodes();wires();inputs();topBar();find('undo').disabled=!history.length;find('redo').disabled=!future.length;
  find('plan-mode').textContent=diagram.optimized?'Optimized plan':'Current plan';
  const result=find('result');result.replaceChildren();
  if(diagram.optimized){
  const rows=r.tasks.map(t=>[t.name,lakh(t.fullBefore),lakh(t.fullAfter),number(t.qualityBefore)+' → '+number(t.qualityAfter),tag(lakh(t.fullBefore-t.fullAfter),'green')]);
  for(const t of r.tasks){for(const id of new Set([...t.partsBefore,...t.partsAfter].map(b=>b.model))){const before=t.partsBefore.find(p=>p.model===id),after=t.partsAfter.find(p=>p.model===id);const diff=(before?.monthly||0)-(after?.monthly||0);rows.push([t.name+' / '+(c[id]?.item||id),lakh(before?.monthly||0),lakh(after?.monthly||0),number((after||before).quality),tag(lakh(diff),diff<0?'red':'green')]);}}
  for(const a of r.assets){const n=plan.nodes.find(n=>n.asset?.id===a.id);rows.push([a.name,lakh(a.monthly),lakh(n?.cost),'Unscored',n?lakh(a.monthly-n.cost):'Unavailable']);}
+ for(const t of r.tasks){const routes=[t.plan.primary,t.plan.easy].filter(Boolean).map(id=>(c[id]?.category==='Self-hosted model'?'Own GPU: ':'API: ')+(c[id]?.item||id));
+ result.append(line(t.name,routes.join(' + ')));
+ const notes=r.moves.filter(m=>m.task===t.id).map(m=>m.notes);
+ result.append(element('p',notes.length?notes.join(' '):'No change recommended.'));
+ }
  result.append(table(['Service or block','Before','After','Quality (estimate)','Saving'],rows));}
  }
- find('run').onclick=async()=>{try{await analyzeSet(model,state.options);r=state.result;change(()=>diagram.optimized=true);world.classList.remove('updated');void world.offsetWidth;world.classList.add('updated');planScreen(r);}catch(e){message(e.message);}};
+ find('run').onclick=async()=>{try{await analyzeSet(model,state.options);r=state.result;change(()=>diagram.optimized=true);world.classList.remove('updated');void world.offsetWidth;world.classList.add('updated');}catch(e){message(e.message);}};
  find('undo').onclick=()=>restore(history,future);find('redo').onclick=()=>restore(future,history);find('remove-block').onclick=remove;
  find('arrange').onclick=()=>{change(()=>{diagram.pos={};diagram.offset={};});fit();};
  find('reset').onclick=()=>{change(()=>diagram=initialLayout());fit();};find('fit').onclick=fit;
@@ -168,7 +200,7 @@ function startDiagram(){
       const pts=[...pointers.values()];gesture={type:'pinch',distance:dist(pts),center:center(pts)};return;
     }
     const start=point(e),block=e.target.closest('.block'),port=e.target.closest('.port');
-    const frame=e.target.closest('.frame-title');if(frame){service=frame.dataset.group;gesture={type:'frame',id:service,start,orig:clone(diagram.offset[service]||{x:0,y:0})};return;}
+    const frame=e.target.closest('.frame-title');if(frame){selected.clear();selector();inputs();service=frame.dataset.group;topBar();gesture={type:'frame',id:service,start,orig:clone(diagram.offset[service]||{x:0,y:0})};return;}
     if(port){gesture={type:'wire',from:block.dataset.id,dir:port.dataset.port,start};return;}
     if(block){
       if(e.shiftKey && selected.has(block.dataset.id))selected.delete(block.dataset.id);

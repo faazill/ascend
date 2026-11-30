@@ -7,6 +7,12 @@ function sidebar(){
  document.querySelectorAll('[data-value=user]').forEach(e=>e.textContent=Store.get('ascend_user')||PUBLIC_SITE.user);
 }
 function renderPage(){
+ const issues=state.issues?.filter(i=>i.level==='warning')||[];
+ const main=document.querySelector('main');document.querySelector('#quality-notes')?.remove();
+ if(main&&state.result&&issues.length&&['overview','risk-view','recommended-plan'].includes(screenName)){
+ const details=element('details');details.id='quality-notes';details.append(element('summary','Input warnings'));
+ for(const i of issues)details.append(element('p',i.text));main.append(details);}
+
  sidebar();const r=state.result;
  if(screenName==='home')reading(byId('metrics'),r);
  if(screenName==='overview')overview(r);

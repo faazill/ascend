@@ -101,3 +101,18 @@ details p{margin:8px 0}
 .service-frame>span{font-size:13px;background:white}.workspace.no-selection{grid-template-columns:minmax(0,1fr)}
 .block{height:132px}.block .tag{width:fit-content;padding:0 4px;font-size:10px}.port{top:50px}
 #frames{position:absolute;inset:0}#moves .scroll{margin-bottom:20px}
+.auth-wrap{grid-template-columns:minmax(0,1fr)}
+.onboard,#import-ui,.compare>section{min-width:0}
+#report figure{margin-block:10px}
+#report .split{margin-bottom:20px}
+#report .metric select{font:inherit;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;background:white}
+#test-ui pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-block:14px;border-top:1px solid var(--line)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:700px){.compare{grid-template-columns:minmax(0,1fr)}.file-line input{width:100%}.onboard .scroll{width:100%}.onboard table{min-width:320px}.service-frame>span{display:inline-block}}
+#metrics:has(>.metrics){display:block;border:0}
+.public-menu{display:none}
+@media(max-width:700px){.public-menu{display:block}.public-nav .brand{font-size:17px}.public-nav .account{gap:10px}}
+#diagram-stats{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+#diagram-stats select{max-width:100%;font:inherit}
+#settings label>.tag{margin-left:6px}
+.block{height:auto;min-height:132px;max-width:184px}

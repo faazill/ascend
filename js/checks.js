@@ -7,7 +7,7 @@ function sanity(result,inputs){
  const locked=new Set(r.locked.map(l=>l.id));
  const changed=r.moves.filter(m=>locked.has(m.id)||m.affected?.some(id=>locked.has(id)));
  add('Locked commitments retained',!changed.length&&r.locked.every(l=>l.kept&&l.monthly===r.assets.find(a=>a.id===l.id)?.monthly),r.locked.map(l=>l.name+' '+inr(l.monthly)).join(', ')||'No locked items');
- add('Modeled spend within 5% of bills',Number.isFinite(r.gapPct)&&Math.abs(r.gapPct)<=5,percent(r.gapPct)+' · '+inr(r.spend.total)+' vs '+inr(r.spend.billedAvg));
+ add('Modeled spend within '+percent(PUBLIC_SITE.reconciliationTolerance)+' of bills',Number.isFinite(r.gapPct)&&Math.abs(r.gapPct)<=PUBLIC_SITE.reconciliationTolerance,percent(r.gapPct)+' · '+inr(r.spend.total)+' vs '+inr(r.spend.billedAvg));
  add('Task quality meets floors',r.tasks.every(t=>t.qualityAfter>=t.floor-1e-8),r.tasks.map(t=>t.id+' '+number(t.qualityAfter)+' / '+number(t.floor)).join(', '));
  add('GPU load within safe capacity',r.gpu.useAfter<=r.gpu.capacityTokens+1,number(r.gpu.useAfter)+' / '+number(r.gpu.capacityTokens)+' tokens');
  const price=id=>inputs.prices.find(p=>p.id===id);

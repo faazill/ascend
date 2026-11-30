@@ -5,6 +5,8 @@ function engineInputs(data,options={}) {
  const prices=data.prices.filter(r=>r.price_inr!=='').map(r=>({...r}));
  const months=[...new Set(data.usage.map(r=>r.month))].sort().slice(-3);
  setup.tasks=setup.tasks.filter(t=>data.usage.some(r=>r.task===t.id&&months.includes(r.month)&&+r.requests>0));
+ // Never quote an asset with an unknown price as a free commitment.
+ setup.assets=setup.assets.filter(a=>prices.some(p=>p.id===a.price_id));
  const lockedSeats=setup.assets.find(a=>a.id==='seats'&&a.locked);
  if(lockedSeats)lockedSeats.id='locked:seats';
  for(const a of setup.assets){
@@ -23,5 +25,5 @@ function executeAnalysis(data,options={}) {
  const result=ASCEND_ENGINE.analyze(inputs,{...options.config,presentation:true});
  for(const list of [result.assets,result.locked])for(const a of list)if(a.id==='locked:seats')a.id='seats';
  if(!Number.isFinite(result.spend.total)||!Number.isFinite(result.totals.saving)||result.totals.saving<0||result.totals.saving>result.spend.total)throw Error('Engine returned an unusable spend or reduction. Previous inputs retained.');
- return {result,time:performance.now()-start};
+ return {result,time:performance.now()-start,report:ASCEND_ENGINE.report(result)};
 }

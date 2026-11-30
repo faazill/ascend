@@ -14,7 +14,7 @@ const Store={
  set(key,value){if(location.protocol==='file:'){
  const values=window.name.startsWith(fileSession)?JSON.parse(window.name.slice(fileSession.length)):{};
  values[key]=value;window.name=fileSession+JSON.stringify(values);}
- localStorage.setItem(key,JSON.stringify(value));}
+ try{localStorage.setItem(key,JSON.stringify(value));}catch(e){if(location.protocol!=='file:')throw Error('Browser storage could not save this data.');}}
 };
 function parseTable(text,file){
  const rows=[];let row=[],cell='',quoted=false,closed=false,line=1,start=1;

@@ -2,7 +2,7 @@
 // ASCEND engine test: speed, repeatability, sanity checks. Run: node test.js
 const path = require('path'), crypto = require('crypto');
 const E = require('../js/engine.js');
-const dir = path.join(__dirname, '../data');
+const dir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '../data');
 const clone = o => JSON.parse(JSON.stringify(o));
 const base = E.loadInputs(dir);
 let pass = 0, fail = 0; const lines = [];

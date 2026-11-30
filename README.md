@@ -1,35 +1,43 @@
 # ASCEND
 
-Open `index.html` directly or run `open index.html` on macOS. The site uses relative paths, HTML, CSS and vanilla JavaScript. Inter loads from Google Fonts when available.
+Open `index.html` directly, or open the GitHub Pages URL for this repository. ASCEND runs in the browser with HTML, CSS and vanilla JavaScript. Authentication screens only navigate locally. The supplied data and current analysis remain in the browser. Inter uses Google Fonts when reachable.
 
-## Prices and plans
+## Change the company
 
-`data/prices.csv` contains the INR catalog. Keep the `PRICE_CSV` string in `js/data.js` in sync for direct-file use. Blank prices mean unknown. The circuit shows a priced subtotal and optimization pauses when a block lacks a price. Confidence labels reproduce the supplied catalog.
+Open Data import or Onboarding. Pick the five inputs, read their validation status, then run analysis. Invalid uploads preserve the previous company. Download CSV headers individually. Download current inputs exports a JSON archive keyed by file role containing all five file texts. The original company's file formats are in `data/`. When opening files directly, navigate in the same tab so the site can carry data across browsers that isolate storage by file. The selected inputs persist as `ascend_inputs_v1`. Budget, assumptions and diagram layout are scoped by company name.
 
-Edit monthly budget in Settings. Recommended plan, Overview and Risk view use the same browser-local circuit. Direct-file navigation also carries the circuit in the same tab. Login and onboarding are local navigation flows. Ask the analyst retains its original fixed conversation.
-
-## Circuit controls
-
-Drag blocks or select several with **Select area**. Shift-click toggles individual selection. Drag from an output port to a compatible input port. Drag the background to pan. Wheel or pinch to zoom. Use **Fit** to see the whole circuit and **Auto-arrange** to restore lane placement. Select a block to edit quantities, hours or token volume. **Undo** also reverses optimization and reset.
-
-Token blocks charge per million input and output tokens. Compute charges multiply device count by hours per device. Other services charge their listed unit times quantity. Forecast requests are set on the traffic block. Wire labels allocate downstream costs equally among incoming connections, so adding all wire labels would count shared paths more than once.
-
-## Optimizer and risk
-
-`js/optimizer.js` defines pure calculations. Each model block is a task with its own forecast. Model choices are enumerated per task. Shared infrastructure, storage, services and staffing are billed once. Alternatives preserve the service role and billing unit. An open model requires inference serving, GPU capacity and engineering. The GPU memory floor of 48 GB assumes a quantized 70B model. Quality below 80 requires monitoring.
-
-Model scores come from catalog quality. For other priced blocks the displayed score is a confidence proxy. Plan quality is token-volume weighted. Effort is an ordinal maintenance proxy. Plans are Pareto-filtered on cost, quality, risk and effort. Among feasible plans within the budget, normalized slider weights rank quality, cost utility and the fraction of months within budget. Cost utility is budget divided by budget plus cost. Effort breaks ties.
-
-The worker uses the same 10,000 seeded lognormal volume multipliers for every plan. Sigma is 0.35 and the mean multiplier is one. Fixed commitments stay fixed. Risk is the observed share of monthly costs exceeding budget. Swap gain is the increase in weighted score from the best feasible single-block replacement. A globally optimal choice can have zero remaining gain.
-
-## GitHub Pages
-
-From this repository folder:
+When editing default files in the repository, regenerate the direct-file fallback. Hosted pages fetch the inputs at runtime. The following commands are maintenance and verification commands. Opening or hosting the site requires no build.
 
 ```sh
-git add .
-git commit -m "Update ASCEND"
-git push
+node tools/build_fallback.js
+node tests/test.js
+node tests/imports.js
+node tests/companies.js
 ```
 
-On GitHub open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, and save.
+The seeded fixture generator accepts `all`, `lender`, `startup` or `heavy-gpu`, followed by an optional seed. It copies the supplied lender inputs unchanged and generates the startup and heavy-GPU workloads in their own directories.
+
+```sh
+node tools/gen_sample.js all 2026
+node tools/build_fallback.js
+```
+
+## Analysis and diagram
+
+The engine uses average volumes over its latest available usage months. The bill chart shows actual monthly totals from the file. Settings changes and the Plan weights rerun analysis in a worker. The engine's default recommendation output is preserved. An optional reporting mode exposes the underlying simulation draws, model costs and allocation details.
+
+Open Diagram to organize services. The initial circuit draws only relationships declared by task usage and GPU host records. Existing links are restored from the company's layout. New blocks start disconnected. Drag a port to connect, use Select area for group movement, and drag a service by its name. A connection attributes its target cost once. Additional usage links to the same target add no extra cost. The total only receives a check mark when it reconciles. Shared costs stay shared.
+
+Adding a service explicitly copies the selected service's workload and assumptions. Edit per-model monthly usage or flexible asset quantities in the inspector. Locked assets retain their price and quantity. Model quality and cost are available for evaluated services. The engine does not assign quality scores to routers or infrastructure. Consolidated tool savings are reported for the group.
+
+## Verification and publishing
+
+Open Settings → Engine test to run a company repeatedly, compare companies or export the full result. Browser times include worker startup and result transfer. Node timings measure the engine and reporting adapter. See `BUILD-REPORT.md` for test output, assumptions, source audit and limitations.
+
+From this repository, publish committed work with:
+
+```sh
+git push origin main
+```
+
+In GitHub repository Settings → Pages, select Deploy from a branch, main, and /(root).

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{performance}=require('node:perf_hooks');
 const root=path.join(__dirname,'..'),E=require('../js/engine.js');
-const context=vm.createContext({ASCEND_ENGINE:E,performance,structuredClone,Intl,console});
+const context=vm.createContext({PUBLIC_SITE:JSON.parse(fs.readFileSync(path.join(root,"data/site.json"),"utf8")),ASCEND_ENGINE:E,performance,structuredClone,Intl,console});
 for(const name of ['format','bridge','checks'])vm.runInContext(fs.readFileSync(path.join(root,'js/'+name+'.js'),'utf8'),context);
 let failed=false;
 for(const name of ['lender','startup','heavy-gpu']){

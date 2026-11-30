@@ -14,7 +14,7 @@ function validate(data){
     check(k,r._line,n,r[n],n==='quality'?100:Infinity);
    }
    for(const col of columns[k].split(',').filter(v=>!nums.includes(v)))if(!r[col])error(k,r._line,col,'required.');
-   if(k==='prices'){if(seen.has(r.id))error(k,r._line,'id','duplicate '+r.id);seen.add(r.id);}
+   if(k==='prices'){if(r.id in Object.prototype)error(k,r._line,'id','reserved ID.');if(seen.has(r.id))error(k,r._line,'id','duplicate '+r.id);seen.add(r.id);}
    if(k!=='prices'&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.month))error(k,r._line,'month','expected YYYY-MM.');
    if(k==='bills'&&!prices.has(r.line_id))warn(k,r._line,'line_id','no price for '+r.line_id);
   }
@@ -34,6 +34,8 @@ function validate(data){
    const path=k+'['+i+']',err=(field,msg)=>error('setup',i+1,path+'.'+field,msg);
    if(!r||typeof r!=='object'){err(k,'invalid entry');return;}
    if(k!=='people'){if(!r.id||ids.has(r.id))err('id','missing or duplicated ID');ids.add(r.id);}
+   if(r.id in Object.prototype)err('id','reserved ID.');
+   if(k==='assets'&&(!r.name||!r.layer))err('name / layer','required.');
    if(k==='tasks'){
     for(const field of ['name','outcome','outcome_unit'])if(!r[field])err(field,'required.');
     if(typeof r.realtime!=='boolean')err('realtime','expected true or false.');
@@ -47,6 +49,7 @@ function validate(data){
     if(r.hours!=null||p?.unit==='hour')check('setup',i+1,path+'.hours',r.hours,Infinity,Number.MIN_VALUE);
     if(r.hosts!=null&&!Array.isArray(r.hosts))err('hosts','expected a list.');
     if(r.hosts?.length){check('setup',i+1,path+'.tokens_per_sec',r.tokens_per_sec,Infinity,Number.MIN_VALUE);check('setup',i+1,path+'.max_util',r.max_util,1);}
+    if(r.hosts?.length&&!r.hours)err('hours','required for a hosting GPU.');
     if(r.measured_util!=null)check('setup',i+1,path+'.measured_util',r.measured_util,1);
     if(r.id==='seats')check('setup',i+1,path+'.active_users_30d',r.active_users_30d);
    }
@@ -56,6 +59,11 @@ function validate(data){
  const months=[...new Set(data.usage.map(r=>r.month))].sort().slice(-3);
  if(!months.length)error('usage',1,'month','no usage records.');
  else if(months.length<3)warn('usage',1,'month','forecast uses fewer months.');
+ for(const [category,need] of Object.entries(s.tool_needs||{})){
+  check('setup',1,'tool_needs.'+category+'.min_level',need?.min_level);
+  if(!s.tool_levels||typeof s.tool_levels!=='object')error('setup',1,'tool_levels','required for tool needs.');
+ }
+ for(const [id,v] of Object.entries(s.tool_levels||{}))check('setup',1,'tool_levels.'+id,v);
  for(const t of s.tasks){
  const rows=data.usage.filter(r=>r.task===t.id&&months.includes(r.month));
  if(!rows.some(r=>+r.requests>0))warn('usage',rows[0]?._line||1,'requests',t.id+' has no active forecast usage; task omitted.');

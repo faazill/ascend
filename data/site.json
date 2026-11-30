@@ -1,1 +1,14 @@
-{"user":"Priya Nair","email":"priya@acme.com","starter":0,"team":24999,"starterWorkspaces":1,"history":3,"teamHistory":12,"year":2026,"minimumPassword":10}
+{
+  "user": "Priya Nair",
+  "email": "priya@acme.com",
+  "starter": 0,
+  "team": 24999,
+  "starterWorkspaces": 1,
+  "history": 3,
+  "teamHistory": 12,
+  "year": 2026,
+  "minimumPassword": 10,
+  "benchmarkRuns": 20,
+  "performanceLimitMs": 2000,
+  "reconciliationTolerance": 5
+}
