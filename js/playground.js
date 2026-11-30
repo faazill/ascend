@@ -19,8 +19,14 @@ function startDiagram(){
  period.append(element('summary',periodNames[ui.period]),menu);
  for(const [key,name] of Object.entries(periodNames))menu.append(btn(name,()=>{ui.period=key;startDiagram();}));
  top.append(period,run);root.append(top);
- const layout=element('div',null,'map-layout'),nav=element('div',null,'service-nav'),canvas=element('div',null,'map-canvas'),scroll=element('div',null,'map-scroll'),world=element('div',null,'map-world'),panel=element('section',null,'card-panel');
- const status=element('p',null,'map-status');status.setAttribute('role','status');root.append(layout,status);layout.append(nav,canvas);canvas.append(scroll);scroll.append(world);
+ const layout=element('div',null,'map-layout'),navWrap=element('div',null,'service-nav-wrap'),nav=element('div',null,'service-nav'),canvas=element('div',null,'map-canvas'),scroll=element('div',null,'map-scroll'),world=element('div',null,'map-world'),panel=element('section',null,'card-panel');
+ const status=element('p',null,'map-status');status.setAttribute('role','status');root.append(layout,status);
+ if(ui.navOpen===undefined)ui.navOpen=true;
+ const navToggle=element('button',null,'service-nav-toggle');navToggle.type='button';
+ navToggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';
+ const setNavOpen=open=>{ui.navOpen=open;navWrap.classList.toggle('closed',!open);const label=open?'Hide services list':'Show services list';navToggle.title=label;navToggle.setAttribute('aria-label',label);navToggle.setAttribute('aria-expanded',String(open));};
+ navToggle.onclick=()=>setNavOpen(!ui.navOpen);
+ navWrap.append(navToggle,nav);layout.append(navWrap,canvas);canvas.append(scroll);scroll.append(world);setNavOpen(ui.navOpen);
  const controls=element('div',null,'map-controls');canvas.append(controls);
  const change=(fn)=>{const next=structuredClone(prefs);fn(next);return apply(next);};
  async function apply(next,mode='change'){
@@ -47,12 +53,14 @@ function startDiagram(){
   section.append(header,cards);world.append(section);
   for(const c of f.cards){
    const card=element('div',null,'resource-card'),open=element('button',null,'card-open');open.type='button';open.onclick=()=>{ui.selected=c.id;startDiagram();};
+   card.dataset.layer=c.p?.layer||'';
    const title=element('strong',c.title),dot=element('i',null,'layer-dot');dot.dataset.layer=c.p?.layer;title.prepend(dot);
    open.append(title,element('small',c.resource));
    const amount=periodAmount(c,ui.period),cap=prefs.limits[c.id],factor=ui.period==='week'?7/30:ui.period==='year'?12:1;
-   if(Number.isFinite(amount))open.append(element('span',lakh(amount)+(cap!=null?' of '+lakh(cap*factor)+' limit':'')),tag('estimate'));
+   const spend=element('span',lakh(amount)+(cap!=null?' of '+lakh(cap*factor)+' limit':''),'card-spend');
+   if(Number.isFinite(amount))open.append(spend,tag('estimate'));
    else open.append(element('small','Six months of attributable costs required'));
-   if(Number.isFinite(c.score))open.append(element('small',number(c.score)+'/100'));
+   if(Number.isFinite(c.score))open.append(element('small',number(c.score)+'/100','card-score'));
    if(c.locked){const icon=boardIcon('lock','Locked',()=>{}).firstChild;icon.classList.add('card-lock');open.append(icon);open.setAttribute('aria-label',c.title+', locked');}
    card.append(open);for(const side of ['in','out']){
     const port=element('button',null,'wire-port '+side);port.type='button';port.dataset.id=c.id;port.dataset.side=side;port.setAttribute('aria-label',side+' port for '+c.resource);card.append(port);markers.set(c.id+':'+side,port);
@@ -74,7 +82,7 @@ function startDiagram(){
  function pathNode(){return document.createElementNS(svgNS,'path');}
  function local(x,y){const rect=world.getBoundingClientRect();return [(x-rect.left)/ui.scale,(y-rect.top)/ui.scale];}
  function point(el){const b=el.getBoundingClientRect();return local(b.left+b.width/2,b.top+b.height/2);}
- function route(path,a,b){const mid=(a[0]+b[0])/2;path.setAttribute('d','M'+a.join(' ')+' H'+mid+' V'+b[1]+' H'+b[0]);}
+ function route(path,a,b){const bend=Math.max(36,Math.abs(b[0]-a[0])/2);path.setAttribute('d','M'+a.join(' ')+' C'+(a[0]+bend)+' '+a[1]+','+(b[0]-bend)+' '+b[1]+','+b.join(' '));}
  function drawWires(){wires.replaceChildren();for(const [from,to] of prefs.wires){const a=markers.get(from+':out'),b=markers.get(to+':in');if(a&&b){const p=pathNode();route(p,point(a),point(b));wires.append(p);}}}
  const legend=element('div',null,'map-legend');for(const l of layers){const label=element('span',l),d=element('i',null,'layer-dot');d.dataset.layer=l;label.prepend(d);legend.append(label);}root.append(legend);
  if(ui.optimized){for(const t of r.tasks){const after=taskLocked(t.id)?t.fullBefore:t.fullAfter;root.append(line(t.name,'From '+inr(t.fullBefore)+' to '+inr(after)+' a month'));}}
