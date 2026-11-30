@@ -6,16 +6,22 @@
 <title>Ask the analyst | ASCEND</title>
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/styles.css">
-<script defer src="../js/data.js">
-</script>
-<script defer src="../js/app.js">
-</script>
+<script defer src="../js/data-fallback.js"></script>
+<script defer src="../js/data.js"></script>
+<script defer src="../js/validate.js"></script>
+<script defer src="../js/format.js"></script>
+<script defer src="../js/state.js"></script>
+<script defer src="../js/import.js"></script>
+<script defer src="../js/reports.js"></script>
+<script defer src="../js/app.js"></script>
+<link rel="stylesheet" href="../css/planner.css">
 </head>
 <body data-screen="ask-the-analyst">
 <aside>
 <a class="brand" href="../index.html">
 <img src="../assets/logo.svg" alt=""> ASCEND</a>
 <button type="button" class="menu" aria-controls="side-nav" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+<small class="company-label" data-company></small>
 <nav id="side-nav">
 <a href="../pages/overview.html">
 <svg viewBox="0 0 22 22" aria-hidden="true">

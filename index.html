@@ -6,16 +6,21 @@
 <title>Home | ASCEND</title>
 <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./css/styles.css">
-<script defer src="./js/data.js">
-</script>
-<script defer src="./js/app.js">
-</script>
+<script defer src="./js/data-fallback.js"></script>
+<script defer src="./js/data.js"></script>
+<script defer src="./js/validate.js"></script>
+<script defer src="./js/format.js"></script>
+<script defer src="./js/state.js"></script>
+<script defer src="./js/import.js"></script>
+<script defer src="./js/reports.js"></script>
+<script defer src="./js/app.js"></script>
+<link rel="stylesheet" href="./css/planner.css">
 </head>
 <body data-screen="home">
 <header class="public-nav">
 <a class="brand" href="./index.html">
 <img src="./assets/logo.svg" alt=""> ASCEND</a>
-<nav>
+<button class="menu public-menu" aria-label="Navigation" aria-expanded="false">☰</button><nav>
 <a class="" href="./index.html#product">Product</a>
 <a class="" href="./pages/pricing.html">Pricing</a>
 <a class="" href="./pages/data-policy.html">Data policy</a>
@@ -28,8 +33,7 @@
 </header>
 <main>
 <section class="hero">
-<span class="tag blue">New: <span data-value="replays">
-</span>-month risk replay</span>
+<span class="tag blue">AI spend and budget risk</span>
 <h1>Know what your AI really costs.</h1>
 <p>ASCEND reads your AI spend, finds the cheapest safe plan, and shows how bad a bad month can get.</p>
 <div>
@@ -54,8 +58,7 @@
 </a>
 <a class="" href="./pages/risk-view.html">
 <h3>Risk view</h3>
-<p>Replays <span data-value="replays">
-</span> months to size the safety cushion.</p>
+<p>Forecasts the chance of going over budget.</p>
 </a>
 <a class="" href="./pages/ask-the-analyst.html">
 <h3>Ask the analyst</h3>
@@ -72,8 +75,7 @@
 </div>
 </section>
 <section class="cta">
-<h2>Start with your last <span data-value="history">
-</span> months of spend.</h2>
+<h2>Start with your spend history.</h2>
 <a class="btn primary" href="./pages/signup.html">Get started</a>
 </section>
 </main>

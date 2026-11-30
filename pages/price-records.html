@@ -6,19 +6,22 @@
 <title>Price records | ASCEND</title>
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/styles.css">
-<script defer src="../js/data.js">
-</script>
-<script defer src="../js/optimizer.js"></script>
-<script defer src="../js/reports.js"></script>
-<script defer src="../js/app.js">
-</script>
 <link rel="stylesheet" href="../css/planner.css">
+<script defer src="../js/data-fallback.js"></script>
+<script defer src="../js/data.js"></script>
+<script defer src="../js/validate.js"></script>
+<script defer src="../js/format.js"></script>
+<script defer src="../js/state.js"></script>
+<script defer src="../js/import.js"></script>
+<script defer src="../js/reports.js"></script>
+<script defer src="../js/app.js"></script>
 </head>
 <body data-screen="price-records">
 <aside>
 <a class="brand" href="../index.html">
 <img src="../assets/logo.svg" alt=""> ASCEND</a>
 <button type="button" class="menu" aria-controls="side-nav" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+<small class="company-label" data-company></small>
 <nav id="side-nav">
 <a href="../pages/overview.html">
 <svg viewBox="0 0 22 22" aria-hidden="true">
@@ -58,40 +61,4 @@
 </span>
 </div>
 </aside>
-<main class="app">
-<header class="app-head">
-<div>
-<h1>Price records</h1>
-<p>Unit prices in Indian rupees</p>
-</div>
-<div class="actions">
-<button id="add" class="btn">Add record</button>
-</div>
-</header>
-<div class="filters"><label>Layer<select id="filter-layer"><option value="">All layers</option></select></label><label>Search prices<input id="search-prices" type="search" placeholder="Item, vendor or category"></label></div><div class="scroll">
-<table id="records">
-</table>
-</div>
-<div class="sources">
-<span class="tag">INR per listed unit</span> <span class="tag">Your spend data is never shared</span>
-</div>
-<dialog>
-<form id="record-form">
-<h3>Add record</h3>
-<label for="model">Model</label>
-<input id="model" required>
-<label for="in-price">Input price (₹ / 1M tokens)</label>
-<input id="in-price" type="number" min="0" step="any" required>
-<label for="out-price">Output price (₹ / 1M tokens)</label>
-<input id="out-price" type="number" min="0" step="any">
-<label for="checked">Checked</label>
-<input id="checked" type="date" required>
-<div class="between">
-<button type="button" id="cancel" class="btn">Cancel</button>
-<button class="btn black">Add record</button>
-</div>
-</form>
-</dialog>
-</main>
-</body>
-</html>
+<main class="app"><header class="app-head"><div><h1>Price records</h1><p id="subhead"></p></div><div class="actions"></div></header><div id="report"></div></main></body></html>

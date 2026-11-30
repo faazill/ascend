@@ -76,3 +76,23 @@ button:disabled {opacity:.42;cursor:default}
   #weights input {width:100%}
   .studio #metrics .metric {padding-inline:6px}
 }
+[hidden]{display:none!important}
+.company-label{margin:12px 12px 0;overflow-wrap:anywhere;color:var(--muted)}
+.metrics{display:flex;border-block:1px solid var(--line)}
+.metric select{display:block;max-width:100%;margin-top:8px}
+.action-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+#report>h3,#moves>h3,#settings h3{margin:24px 0 12px}
+.scroll{max-width:100%}.footnote,figcaption{font-size:13px;color:var(--muted)}
+figure svg{display:block;width:100%;height:auto}
+#report .line .track{width:32%}
+details{border-block-end:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer}summary .tag{margin-left:10px}
+details p{margin:8px 0}
+.file-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.file-line input{max-width:65%}
+.running:before{content:'';position:fixed;top:0;height:2px;background:var(--blue);width:35%;z-index:20;animation:running 1s ease-in-out infinite}
+@keyframes running{from{left:-35%}to{left:100%}}
+.metric-value{animation:appear .2s ease-out}@keyframes appear{from{opacity:0}to{opacity:1}}
+#settings label{margin-top:12px}#settings .btn{margin:16px 8px 0 0}
+.features a,.features a:nth-child(3n+1){padding-block:20px}
+@media(max-width:700px){.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.public-nav{flex-wrap:wrap;min-height:62px;gap:8px}.public-nav nav{display:none}.public-nav.open nav{display:flex}.public-menu{order:2}.public-nav .account{order:1}.company-label{display:none}aside.open .company-label{display:block;width:100%}.file-line{flex-wrap:wrap}.file-line input{max-width:100%}.onboard .file-line{display:block}.metric select{width:100%}.metric-value{overflow-wrap:anywhere}.filters input{min-width:0}}

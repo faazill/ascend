@@ -6,40 +6,19 @@
 <title>Connect your spend | ASCEND</title>
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/styles.css">
-<script defer src="../js/data.js">
-</script>
-<script defer src="../js/app.js">
-</script>
+<script defer src="../js/data-fallback.js"></script>
+<script defer src="../js/data.js"></script>
+<script defer src="../js/validate.js"></script>
+<script defer src="../js/format.js"></script>
+<script defer src="../js/state.js"></script>
+<script defer src="../js/import.js"></script>
+<script defer src="../js/reports.js"></script>
+<script defer src="../js/app.js"></script>
+<link rel="stylesheet" href="../css/planner.css">
 </head>
 <body data-screen="onboarding">
 <main class="auth-wrap">
 <section class="onboard">
 <a class="brand" href="../index.html">
 <img src="../assets/logo.svg" alt=""> ASCEND</a>
-<div class="progress" id="steps">
-</div>
-<h1>Connect your spend</h1>
-<p>Step <span data-value="onboardingStep">
-</span> of <span data-value="onboardingSteps">
-</span>. Upload a file or connect a provider.</p>
-<label class="line source" for="csv">Upload CSV <span class="tag" id="filename">Recommended</span>
-<input id="csv" type="file" accept=".csv,text/csv">
-</label>
-<button class="line source" type="button" data-connect aria-pressed="false">OpenAI billing<span class="tag">Connect</span>
-</button>
-<button class="line source" type="button" data-connect aria-pressed="false">Anthropic billing<span class="tag">Connect</span>
-</button>
-<button class="line source" type="button" data-connect aria-pressed="false">Support desk tickets<span class="tag">Connect</span>
-</button>
-<form id="onboarding" action="../pages/overview.html">
-<label for="budget">Monthly budget</label>
-<input id="budget" required inputmode=decimal>
-<div class="between">
-<a class="btn" href="../pages/signup.html">Back</a>
-<button class="btn primary">Continue</button>
-</div>
-</form>
-</section>
-</main>
-</body>
-</html>
+<h1>Connect your spend</h1><p>Upload your company files.</p><div id="import-ui"></div></section></main></body></html>
