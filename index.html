@@ -15,7 +15,7 @@
 <header class="mast"><div class="wrap navrow">
 <a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="">ASCEND</a>
 <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-<nav id="navigation" aria-label="Main navigation"><a href="#product">Product</a><a href="#how">How it works</a><a href="#savings">Savings</a><a href="./pages/pricing.html">Pricing/Beta</a><a class="button primary" href="#beta">Request free beta</a></nav>
+<nav id="navigation" aria-label="Main navigation"><a href="#product">Product</a><a href="#how">How it works</a><a href="#savings">Savings</a><a href="./pages/pricing.html">Pricing</a><a class="button primary" href="#beta">Request free beta</a></nav>
 </div></header>
 <main>
 <section class="hero wrap">
@@ -23,33 +23,38 @@
 <p>ASCEND plans your AI spend across models, infra, tooling and people, and shows the savings.</p>
 <div class="actions"><a href="#beta" class="button primary">Request free beta <b aria-hidden="true">↗</b></a><a href="#product" class="button">See it in action <b aria-hidden="true">↓</b></a></div></div>
 <div class="hero-art"><div class="shape-plane" aria-hidden="true"><div class="blob"></div></div>
-<a class="bill float" href="./pages/overview.html" aria-label="Monthly bills, open Overview">
-<div class="windowbar"><span class="mini-brand"><img src="./assets/logo.svg" alt=""> ASCEND</span><span>Overview</span></div>
-<div class="bill-body"><div class="eyeline">Monthly bills</div><div class="bill-head"><strong>₹12,40,000</strong><small>Typical plan</small></div>
-<svg class="graph" viewBox="0 0 440 166" role="img" aria-label="Illustrative monthly bills rise from June to November">
-<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#4F46E5" stop-opacity=".19"/><stop offset="1" stop-color="#4F46E5" stop-opacity=".015"/></linearGradient></defs>
-<path class="gridlines" d="M0 16h440M0 60h440M0 104h440M0 148h440"/>
-<path fill="url(#wash)" d="M2 132C35 132 57 91 89 94S145 117 177 106S237 54 265 64S328 91 353 73S407 29 438 22V150H2Z"/>
-<path class="trend" pathLength="1" d="M2 132C35 132 57 91 89 94S145 117 177 106S237 54 265 64S328 91 353 73S407 29 438 22"/></svg>
-<div class="axis"><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span></div></div></a></div>
+<article class="bill float" aria-label="Illustrative monthly billing statement">
+<header class="windowbar"><span class="mini-brand"><img src="./assets/logo.svg" alt=""> ASCEND</span><a href="./pages/overview.html">Overview ↗</a></header>
+<div class="bill-body"><div class="eyeline">Monthly bills <span>Typical plan</span></div>
+<div class="bill-head"><strong id="bill-amount">₹12,40,000</strong><small id="bill-month">November</small></div>
+<svg class="graph" viewBox="0 0 440 160" role="img" aria-label="Monthly spend from June to November">
+<defs><pattern id="ink" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="#4f46e5" opacity=".22" stroke-width=".75"/></pattern></defs>
+<path class="gridlines" d="M12 20H428M12 60H428M12 100H428M12 140H428"/>
+<path id="chart-fill" fill="url(#ink)" d="M12 118 95 88 178 99 262 63 345 76 428 30V146H12Z"/>
+<path class="trend" pathLength="1" d="M12 118 95 88 178 99 262 63 345 76 428 30"/>
+<line id="chart-guide" x1="428" x2="428" y1="30" y2="146"/>
+<circle id="chart-point" cx="428" cy="30" r="4"/></svg>
+<div class="axis" role="group" aria-label="Inspect a monthly bill"><button type="button" data-amount="800000" data-month="June" aria-label="June bill" aria-pressed="false">Jun</button><button type="button" data-amount="950000" data-month="July" aria-label="July bill" aria-pressed="false">Jul</button><button type="button" data-amount="895000" data-month="August" aria-label="August bill" aria-pressed="false">Aug</button><button type="button" data-amount="1075000" data-month="September" aria-label="September bill" aria-pressed="false">Sep</button><button type="button" data-amount="1010000" data-month="October" aria-label="October bill" aria-pressed="false">Oct</button><button type="button" data-amount="1240000" data-month="November" aria-label="November bill" aria-pressed="true">Nov</button></div>
+<div class="receipt-total"><span>Planned monthly spend</span><strong>₹11,20,000</strong></div></div></article></div>
 </section>
 <section class="trust"><div class="wrap trust-inner"><h2>Built for teams spending on AI</h2><div class="chips" data-group><span><i></i>Models</span><span><i></i>Infra and data</span><span><i></i>Tooling</span><span><i></i>People and other</span></div></div></section>
 <section id="product" class="showcase wrap"><div class="steps">
-<article class="step"><small class="sequence">01 / 03</small><h2>Your current setup.</h2><p>See which services use each model and tool.<br>Trace monthly costs back to the resources behind them.</p><a href="./pages/overview.html">Open Overview ↗</a></article>
-<article class="step"><small class="sequence">02 / 03</small><h2>Your recommended plan.</h2><p>Follow each service from its entry point to its resources.<br>See the proposed changes alongside your commitments.</p><a href="./pages/recommended-plan.html">View recommended plan ↗</a></article>
-<article class="step"><small class="sequence">03 / 03</small><h2>Your potential savings.</h2><p>Compare monthly spend with the proposed plan.<br>See how much each change contributes.</p><a href="#savings">See savings ↓</a></article></div>
+<article class="step"><small class="sequence">01 / 03</small><h2>Where does the bill go?</h2><p>Start with a ₹12,40,000 monthly bill. Models account for ₹7,20,000. The rest pays for infrastructure, tools and seats.</p><a href="./pages/overview.html">Open Overview ↗</a></article>
+<article class="step"><small class="sequence">02 / 03</small><h2>What can we change?</h2><p>The support chatbot already has a reserved GPU. Keep that commitment and use its spare capacity for routine questions.</p><a href="./pages/recommended-plan.html">View recommended plan ↗</a></article>
+<article class="step"><small class="sequence">03 / 03</small><h2>What would we save?</h2><p>Across the four services in this example, the planned bill comes to ₹11,20,000. That leaves ₹1,20,000 each month.</p><a href="#savings">See savings ↓</a></article></div>
 <div class="show-sticky"><div class="preview"><div class="windowbar"><span class="mini-brand"><img src="./assets/logo.svg" alt=""> ASCEND</span><span>Typical plan</span></div>
+<div class="view-switch" role="group" aria-label="Preview a planning stage"><button aria-pressed="true">Setup</button><button aria-pressed="false">Plan</button><button aria-pressed="false">Savings</button></div>
 <div class="slides">
 <div class="slide active"><h3>Current setup</h3><div class="resource"><i></i><span>Models</span><strong>₹7,20,000</strong></div><div class="resource"><i></i><span>Infra and data</span><strong>₹3,00,000</strong></div><div class="resource"><i></i><span>Tooling</span><strong>₹1,40,000</strong></div><div class="resource"><i></i><span>People and other</span><strong>₹80,000</strong></div></div>
-<div class="slide" aria-hidden="true"><h3>Recommended plan</h3><div class="network"><span>Support chatbot</span><div class="fork"><span>Model API</span><span>Owned GPU</span></div></div></div>
-<div class="slide" aria-hidden="true"><h3>Savings summary</h3><div class="resource"><span>Current spend</span><strong>₹12,40,000</strong></div><div class="resource"><span>Planned spend</span><strong>₹11,20,000</strong></div><div class="resource saving"><span>Monthly saving</span><strong>₹1,20,000</strong></div></div></div></div></div>
+<div class="slide" aria-hidden="true"><h3>Recommended plan</h3><div class="network"><span>Support chatbot</span><div class="fork"><span><small>Complex questions</small>Model API</span><span><small>Routine questions</small>Owned GPU</span></div></div></div>
+<div class="slide" aria-hidden="true"><h3>Savings summary</h3><div class="resource"><span>Current spend</span><strong>₹12,40,000</strong></div><div class="resource"><span>Planned spend</span><strong>₹11,20,000</strong></div><div class="comparison-ink" aria-hidden="true"><i></i><i></i></div><div class="resource saving"><span>Monthly saving</span><strong>₹1,20,000</strong></div></div></div></div></div>
 </section>
-<section id="savings" class="numbers"><div class="wrap"><h2>Typical plan</h2><div class="stats" data-group><div><strong data-count="120000" data-money>₹1,20,000</strong><p>Saved per month</p></div><div><strong data-count="4">4</strong><p>Services mapped</p></div><div><strong data-count="1120000" data-money>₹11,20,000</strong><p>Planned monthly spend</p></div></div></div></section>
+<section id="savings" class="numbers"><div class="wrap"><h2>A typical plan in rupees.</h2><div class="stats" data-group><div><strong data-count="120000" data-money>₹1,20,000</strong><p>Saved per month</p></div><div><strong data-count="4">4</strong><p>Services mapped</p></div><div><strong data-count="1120000" data-money>₹11,20,000</strong><p>Planned monthly spend</p></div></div></div></section>
 <section id="how" class="wrap section"><h2>How it works</h2><div class="process" data-group>
 <article><b>1</b><h3>Upload your bills</h3><p>Import your CSV files. Convert FOCUS billing exports to the ASCEND billing template first.</p></article>
-<article><b>2</b><h3>See your current setup</h3><p>Map each service to the resources it uses and the costs on your bill.</p></article>
+<article><b>2</b><h3>See your current setup</h3><p>Follow a service from its model calls to the tools and hardware that support it.</p></article>
 <article><b>3</b><h3>Get a plan with savings</h3><p>Compare your current spend with a plan that respects existing commitments.</p></article></div></section>
-<section class="keep wrap"><h2>Build on what you have.</h2><div class="pair" data-group><article data-side="-1"><h3>What stays</h3><p>Locked resources, owned GPUs and existing contracts stay in your plan until you can change them.</p></article><article data-side="1"><h3>What improves</h3><p>Adjust flexible model usage, software seats and tooling to bring down the monthly bill.</p></article></div></section>
+<section class="keep wrap"><h2>Keep what you already own.</h2><div class="pair" data-group><article data-side="-1"><h3>What stays</h3><p>A reserved GPU is already on the bill. It stays in the plan through its contract term.</p></article><article data-side="1"><h3>What improves</h3><p>Route routine requests to spare capacity. Keep the seats people use. Review the rest before the next bill.</p></article></div></section>
 <section id="beta" class="wrap beta"><div class="beta-inner"><h2>Get your first plan free.</h2><form><label for="email">Work email</label><div><input id="email" type="email" required autocomplete="email" placeholder="you@company.com"><button class="button primary">Request free beta</button></div></form><p id="toast" role="status"></p></div></section>
 </main>
 <footer class="wrap"><div><a class="brand" href="./index.html"><img src="./assets/logo.svg" alt="">ASCEND</a></div><div><h3>Product</h3><a href="./pages/overview.html">Overview</a><a href="./pages/recommended-plan.html">Recommended plan</a><a href="./pages/risk-view.html">Risk view</a><a href="./pages/ask-the-analyst.html">Ask the analyst</a><a href="./pages/price-records.html">Price records</a></div><div><h3>Workspace</h3><a href="./pages/pricing.html">Pricing</a><a href="./pages/login.html">Log in</a><a href="./pages/signup.html">Sign up</a><a href="./pages/data-policy.html">Data policy</a></div></footer>
