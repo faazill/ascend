@@ -102,6 +102,21 @@ aside svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-
 .person { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 12px 0; font-size: 14px; color: #555; }
 .person small { display: block; color: var(--muted); font-size: 12px; }
 .menu { display: none; }
+.rail-toggle { position: absolute; right: -15px; top: 88px; z-index: 5; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: white; display: grid; place-items: center; padding: 0; box-shadow: 0 2px 8px #16284014; cursor: pointer; }
+.rail-toggle svg { width: 15px; height: 15px; fill: none; stroke: #555; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s; }
+.rail-toggle:hover { background: #f5f7fa; }
+@media(min-width:901px) {
+  body.nav-collapsed { --sidebar: 78px; }
+  aside { transition: width .18s ease; }
+  .app { transition: margin-left .18s ease; }
+  .nav-collapsed aside { padding-inline: 12px; }
+  .nav-collapsed aside .brand { font-size: 0; gap: 0; margin-left: 0; align-self: center; }
+  .nav-collapsed aside .brand img { width: 24px; height: 24px; }
+  .nav-collapsed aside nav a { justify-content: center; gap: 0; padding: 12px 0; font-size: 0; }
+  .nav-collapsed aside nav a svg { width: 21px; height: 21px; }
+  .nav-collapsed .company-label, .nav-collapsed aside .person { display: none; }
+  .nav-collapsed .rail-toggle svg { transform: rotate(180deg); }
+}
 .app { margin-left: var(--sidebar); padding: 44px 4vw; }
 .app-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 37px; }
 .app-head h1 { margin: 5px 0 10px; }
@@ -156,6 +171,7 @@ dialog h3 { margin-bottom: 18px; }
   aside { position: relative; inset: auto; width: 100%; padding: 16px 22px; flex-direction: row; justify-content: space-between; align-items: center; border: 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   aside .brand { align-self: center; margin: 0; }
   .menu { display: block; background: white; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+  .rail-toggle { display: none; }
   aside nav,aside .person { display: none; }
   aside.open nav, aside.open .person { display: grid; width: 100%; margin-top: 12px; }
   .public-nav { gap: 22px; }
